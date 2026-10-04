@@ -2516,4 +2516,10 @@
     <string name="settings_preset_warn_voice_lang_agent">Assistant language \"%1$s\" will change the voice agent mode</string>
     <string name="settings_preset_warn_voice_lang_voice">Assistant language \"%1$s\" will select a matching TTS voice</string>
     <string name="settings_preset_warn_unknown_keys">Skipped unknown parameters: %1$d (possibly from another app version)</string>
+    <!-- play_audio automation action -->
+    <string name="automation_action_play_audio">Play sound</string>
+    <string name="auto_act_play_audio">Play sound</string>
+    <string name="automation_play_audio_label">Tap to choose an audio file…</string>
+    <string name="auto_msg_play_audio_empty">Action #%1$d: no audio file selected</string>
+    <string name="dispatch_play_audio_failed">Could not play audio</string>
 </resources>

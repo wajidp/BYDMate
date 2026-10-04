@@ -2617,4 +2617,10 @@
     <string name="settings_preset_warn_voice_lang_agent">助手语言“%1$s”将更改语音代理的工作模式</string>
     <string name="settings_preset_warn_voice_lang_voice">助手语言“%1$s”将选择匹配的播报语音</string>
     <string name="settings_preset_warn_unknown_keys">已跳过 %1$d 个未知参数（可能来自其他版本的应用）</string>
+    <!-- play_audio automation action -->
+    <string name="automation_action_play_audio">播放声音</string>
+    <string name="auto_act_play_audio">播放声音</string>
+    <string name="automation_play_audio_label">点按以选择音频文件…</string>
+    <string name="auto_msg_play_audio_empty">操作 #%1$d：未选择音频文件</string>
+    <string name="dispatch_play_audio_failed">无法播放音频</string>
 </resources>

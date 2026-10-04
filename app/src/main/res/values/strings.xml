@@ -2684,4 +2684,10 @@
     <string name="settings_preset_warn_voice_lang_agent">Язык помощника «%1$s» изменит режим работы голосового агента</string>
     <string name="settings_preset_warn_voice_lang_voice">Язык помощника «%1$s» подберёт подходящий голос озвучки</string>
     <string name="settings_preset_warn_unknown_keys">Пропущено незнакомых параметров: %1$d (возможно, из другой версии приложения)</string>
+    <!-- play_audio automation action -->
+    <string name="automation_action_play_audio">Воспроизвести звук</string>
+    <string name="auto_act_play_audio">Воспроизвести звук</string>
+    <string name="automation_play_audio_label">Нажмите, чтобы выбрать аудиофайл…</string>
+    <string name="auto_msg_play_audio_empty">Действие #%1$d: не выбран аудиофайл</string>
+    <string name="dispatch_play_audio_failed">Не удалось воспроизвести аудио</string>
 </resources>

@@ -2519,4 +2519,10 @@
     <string name="settings_preset_warn_voice_lang_agent">O idioma do assistente «%1$s» irá alterar o modo do agente de voz</string>
     <string name="settings_preset_warn_voice_lang_voice">O idioma do assistente «%1$s» irá escolher uma voz adequada</string>
     <string name="settings_preset_warn_unknown_keys">Parâmetros desconhecidos ignorados: %1$d (possivelmente de outra versão da app)</string>
+    <!-- play_audio automation action -->
+    <string name="automation_action_play_audio">Reproduzir som</string>
+    <string name="auto_act_play_audio">Reproduzir som</string>
+    <string name="automation_play_audio_label">Toque para escolher um arquivo de áudio…</string>
+    <string name="auto_msg_play_audio_empty">Ação #%1$d: nenhum arquivo de áudio selecionado</string>
+    <string name="dispatch_play_audio_failed">Não foi possível reproduzir o áudio</string>
 </resources>
