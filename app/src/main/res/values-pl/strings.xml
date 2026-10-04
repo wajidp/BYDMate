@@ -3025,4 +3025,10 @@
     <string name="cells_trend_steady">Równe we wszystkich %1$d pomiarach</string>
     <string name="cells_trend_low">Niższe od innych w %1$d z %2$d pomiarów</string>
     <string name="cells_trend_varied">Odchylone w %1$d z %2$d pomiarów</string>
+    <!-- play_audio automation action -->
+    <string name="automation_action_play_audio">Odtwórz dźwięk</string>
+    <string name="auto_act_play_audio">Odtwórz dźwięk</string>
+    <string name="automation_play_audio_label">Dotknij, aby wybrać plik audio…</string>
+    <string name="auto_msg_play_audio_empty">Akcja #%1$d: nie wybrano pliku audio</string>
+    <string name="dispatch_play_audio_failed">Nie udało się odtworzyć dźwięku</string>
 </resources>

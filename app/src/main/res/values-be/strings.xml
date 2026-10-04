@@ -3024,4 +3024,10 @@
     <string name="cells_trend_steady">Роўная ва ўсіх %1$d замерах</string>
     <string name="cells_trend_low">Ніжэй за іншыя ў %1$d з %2$d замераў</string>
     <string name="cells_trend_varied">Адхілялася ў %1$d з %2$d замераў</string>
+    <!-- play_audio automation action -->
+    <string name="automation_action_play_audio">Прайграць гук</string>
+    <string name="auto_act_play_audio">Прайграць гук</string>
+    <string name="automation_play_audio_label">Націсніце, каб выбраць аўдыяфайл…</string>
+    <string name="auto_msg_play_audio_empty">Дзеянне #%1$d: аўдыяфайл не выбраны</string>
+    <string name="dispatch_play_audio_failed">Не ўдалося прайграць аўдыя</string>
 </resources>
