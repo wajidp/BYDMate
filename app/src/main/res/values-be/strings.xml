@@ -2998,4 +2998,10 @@
     <string name="yir_unlock_footer_picked">✓ Роля «%1$s» уключана! Можна змяніць у Наладах → Памочнік</string>
     <string name="yir_unlock_later">Пазней</string>
     <string name="yir_unlock_done">Гатова</string>
+    <!-- play_audio automation action -->
+    <string name="automation_action_play_audio">Прайграць гук</string>
+    <string name="auto_act_play_audio">Прайграць гук</string>
+    <string name="automation_play_audio_label">Націсніце, каб выбраць аўдыяфайл…</string>
+    <string name="auto_msg_play_audio_empty">Дзеянне #%1$d: аўдыяфайл не выбраны</string>
+    <string name="dispatch_play_audio_failed">Не ўдалося прайграць аўдыя</string>
 </resources>

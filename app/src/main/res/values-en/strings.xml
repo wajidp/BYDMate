@@ -2836,4 +2836,10 @@
     <string name="yir_unlock_footer_picked">✓ %1$s enabled! Switch anytime in Settings → Assistant</string>
     <string name="yir_unlock_later">Later</string>
     <string name="yir_unlock_done">Done</string>
+    <!-- play_audio automation action -->
+    <string name="automation_action_play_audio">Play sound</string>
+    <string name="auto_act_play_audio">Play sound</string>
+    <string name="automation_play_audio_label">Tap to choose an audio file…</string>
+    <string name="auto_msg_play_audio_empty">Action #%1$d: no audio file selected</string>
+    <string name="dispatch_play_audio_failed">Could not play audio</string>
 </resources>
