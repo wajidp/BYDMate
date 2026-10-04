@@ -3099,4 +3099,11 @@
     <string name="auto_ui_test_wait_skip">Pomiń oczekiwanie</string>
     <string name="auto_msg_wait_invalid">Akcja #%1$d: uzupełnij warunek i czas oczekiwania od 5 do 300 s</string>
     <string name="auto_ui_err_hold_invalid">Warunek %1$d: czas trwania może mieć tylko parametr samochodu, najwyżej 10 min</string>
+
+    <!-- play_audio automation action -->
+    <string name="automation_action_play_audio">Odtwórz dźwięk</string>
+    <string name="auto_act_play_audio">Odtwórz dźwięk</string>
+    <string name="automation_play_audio_label">Dotknij, aby wybrać plik audio…</string>
+    <string name="auto_msg_play_audio_empty">Akcja #%1$d: nie wybrano pliku audio</string>
+    <string name="dispatch_play_audio_failed">Nie udało się odtworzyć dźwięku</string>
 </resources>

@@ -3034,4 +3034,11 @@
     <string name="auto_ui_test_wait_skip">跳过等待</string>
     <string name="auto_msg_wait_invalid">操作 #%1$d：请填写条件，等待时间为 5 到 300 秒</string>
     <string name="auto_ui_err_hold_invalid">条件 %1$d：只有车辆参数可以设置持续时间，最长 10 分钟</string>
+
+    <!-- play_audio automation action -->
+    <string name="automation_action_play_audio">播放声音</string>
+    <string name="auto_act_play_audio">播放声音</string>
+    <string name="automation_play_audio_label">点按以选择音频文件…</string>
+    <string name="auto_msg_play_audio_empty">操作 #%1$d：未选择音频文件</string>
+    <string name="dispatch_play_audio_failed">无法播放音频</string>
 </resources>

@@ -2937,4 +2937,11 @@
     <string name="auto_ui_test_wait_skip">Skip the wait</string>
     <string name="auto_msg_wait_invalid">Action #%1$d: complete the condition and a wait time from 5 to 300 s</string>
     <string name="auto_ui_err_hold_invalid">Condition %1$d: only a car parameter can have a hold time, 10 min at most</string>
+
+    <!-- play_audio automation action -->
+    <string name="automation_action_play_audio">Play sound</string>
+    <string name="auto_act_play_audio">Play sound</string>
+    <string name="automation_play_audio_label">Tap to choose an audio file…</string>
+    <string name="auto_msg_play_audio_empty">Action #%1$d: no audio file selected</string>
+    <string name="dispatch_play_audio_failed">Could not play audio</string>
 </resources>

@@ -3098,4 +3098,11 @@
     <string name="auto_ui_test_wait_skip">Прапусціць чаканне</string>
     <string name="auto_msg_wait_invalid">Дзеянне #%1$d: запоўніце ўмову і час чакання ад 5 да 300 с</string>
     <string name="auto_ui_err_hold_invalid">Умова %1$d: трымацца можа толькі параметр машыны, не даўжэй за 10 хв</string>
+
+    <!-- play_audio automation action -->
+    <string name="automation_action_play_audio">Прайграць гук</string>
+    <string name="auto_act_play_audio">Прайграць гук</string>
+    <string name="automation_play_audio_label">Націсніце, каб выбраць аўдыяфайл…</string>
+    <string name="auto_msg_play_audio_empty">Дзеянне #%1$d: аўдыяфайл не выбраны</string>
+    <string name="dispatch_play_audio_failed">Не ўдалося прайграць аўдыя</string>
 </resources>

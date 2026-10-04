@@ -3116,4 +3116,11 @@
     <string name="auto_ui_test_wait_skip">Пропустить ожидание</string>
     <string name="auto_msg_wait_invalid">Действие #%1$d: заполните условие и время ожидания от 5 до 300 с</string>
     <string name="auto_ui_err_hold_invalid">Условие %1$d: держаться может только параметр машины, не дольше 10 мин</string>
+
+    <!-- play_audio automation action -->
+    <string name="automation_action_play_audio">Воспроизвести звук</string>
+    <string name="auto_act_play_audio">Воспроизвести звук</string>
+    <string name="automation_play_audio_label">Нажмите, чтобы выбрать аудиофайл…</string>
+    <string name="auto_msg_play_audio_empty">Действие #%1$d: не выбран аудиофайл</string>
+    <string name="dispatch_play_audio_failed">Не удалось воспроизвести аудио</string>
 </resources>
