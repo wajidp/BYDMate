@@ -272,6 +272,8 @@ object WidgetController {
     private var trashActive = mutableStateOf(false)
     // Continuous voice session (Wave B): drives the snake-border listening indication.
     private var listeningState = mutableStateOf(false)
+    // BYDMate+: AEB-off dot (plus/aeb).
+    private var aebOffState = mutableStateOf(false)
 
     // Expandable-buttons state. expandedState drives the button layer's slide
     // animation; collapsedX/Y remember the window origin so an edge-clamped
@@ -366,6 +368,7 @@ object WidgetController {
                         fuelPercent = hybrid.fuelPercent,
                         fuelRangeKm = hybrid.fuelRangeKm,
                         theme = lookState.value.theme,
+                        aebOff = aebOffState.value,
                     )
                 }
             }
@@ -637,6 +640,7 @@ object WidgetController {
                 Log.w(TAG, "listening subscription failed: ${e.message}")
             }
         }
+        scope.launch { com.bydmate.app.plus.aeb.collectAebOff(appCtx) { aebOffState.value = it } }
     }
 
     @Synchronized

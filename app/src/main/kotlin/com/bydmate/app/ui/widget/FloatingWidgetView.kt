@@ -118,6 +118,8 @@ fun FloatingWidgetView(
     fuelPercent: Int? = null,
     fuelRangeKm: Int? = null,
     theme: WidgetTheme = WidgetTheme.CLASSIC,
+    // BYDMate+: small red dot in the top right corner while AEB is off (plus/aeb).
+    aebOff: Boolean = false,
 ) {
     val colors = BydTheme.colors
     val showFuel = widgetShowsFuel(kind)
@@ -210,6 +212,7 @@ fun FloatingWidgetView(
     )
 
     CompositionLocalProvider(LocalDensity provides scaledDensity) {
+      Box {
         Box(
             modifier = Modifier
                 .alpha(style.contentAlpha)
@@ -225,6 +228,9 @@ fun FloatingWidgetView(
                 modifier = Modifier.fillMaxSize(),
             )
         }
+        // Drawn over the card, inside the border: nothing else moves.
+        if (aebOff) com.bydmate.app.plus.aeb.AebOffDot(Modifier.align(Alignment.TopEnd).alpha(style.contentAlpha))
+      }
     }
 }
 
