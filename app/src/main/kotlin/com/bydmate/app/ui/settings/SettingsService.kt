@@ -1027,6 +1027,8 @@ internal fun TelegramSettingsBlocks(
             SettingDivider()
             PowerOffReportRows(state, viewModel, tokenFocus, botBringer)
             SettingDivider()
+            com.bydmate.app.plus.units.PlusTyreUnitRow()
+            SettingDivider()
             val connected = state.tgBackupBinding != null
             SettingToggleRow(
                 title = stringResource(R.string.settings_tg_log_auto_title),
