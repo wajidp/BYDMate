@@ -38,6 +38,8 @@ data class ReportInputs(
     val currencySymbol: String = "",
     /** BYD sentry mode switch (`sentrymode_enabled_switch`): true=on, false=off, null=absent/unreadable. */
     val sentryEnabled: Boolean? = null,
+    /** BYDMate+: tyre pressure in psi (one decimal) instead of bar. */
+    val tyrePsi: Boolean = false,
 )
 
 /** Litres the recorded trips of a counter burned, over the kilometers of those trips. */
@@ -222,7 +224,7 @@ object TelegramReportBuilder {
             ReportField.TRIP1, ReportField.TRIP2 -> counterBlock(field, inputs, strings)
             ReportField.TEMPS -> tempsHtml(d, strings, locale)
             ReportField.BATTERY_TEMP -> batteryTempLine(d, strings)
-            ReportField.TIRES -> tiresHtml(d, strings, locale)
+            ReportField.TIRES -> tiresHtml(d, strings, locale, inputs.tyrePsi)
             ReportField.BATTERY_COUNTER -> batteryCounterLine(d?.totalElecConsumption, strings)
             ReportField.SENTRY -> sentryLine(inputs.sentryEnabled, strings)
             ReportField.LOCATION -> locationLine(inputs, lang, strings)
@@ -233,8 +235,8 @@ object TelegramReportBuilder {
     private fun tempsHtml(d: DiParsData?, strings: ReportStrings, locale: Locale): String? =
         d?.let { tempsLine(it, strings, locale) }?.let { "🌡 ${escape(it)}" }
 
-    private fun tiresHtml(d: DiParsData?, strings: ReportStrings, locale: Locale): String? =
-        d?.let { tiresLine(it, strings, locale) }?.let { "🛞 ${escape(it)}" }
+    private fun tiresHtml(d: DiParsData?, strings: ReportStrings, locale: Locale, psi: Boolean): String? =
+        d?.let { tiresLine(it, strings, locale, psi) }?.let { "🛞 ${escape(it)}" }
 
     /** «заряд <b>64%</b>», null outside 0..100. */
     private fun socPart(soc: Int?, strings: ReportStrings): String? = soc?.takeIf { it in 0..100 }?.let {
@@ -543,8 +545,9 @@ object TelegramReportBuilder {
     /**
      * «Шины: ПЛ 2,4 · ПП 2,4 · ЗЛ 2,3 · ЗП 2,4 бар» in the order front left, front right, rear left,
      * rear right, as on the «Техника» screen; a wheel without a reading keeps its place as «-».
+     * BYDMate+: psi with one decimal when [ReportInputs.tyrePsi].
      */
-    private fun tiresLine(d: DiParsData, strings: ReportStrings, locale: Locale): String? {
+    private fun tiresLine(d: DiParsData, strings: ReportStrings, locale: Locale, psi: Boolean): String? {
         val wheels = listOf(
             R.string.tg_report_tire_fl to d.tirePressFL,
             R.string.tg_report_tire_fr to d.tirePressFR,
@@ -553,9 +556,10 @@ object TelegramReportBuilder {
         ).map { (label, kpa) -> label to kpa?.takeIf { it > 0 } }
         if (wheels.all { it.second == null }) return null
         val values = wheels.joinToString(" · ") { (label, kpa) ->
-            text(strings, label, kpa?.let { String.format(locale, "%.1f", it / 100.0) } ?: "-")
+            val shown = kpa?.let { com.bydmate.app.plus.units.PlusTyreUnit.shown(it, psi) }
+            text(strings, label, shown?.let { String.format(locale, "%.1f", it) } ?: "-")
         }
-        return text(strings, R.string.tg_report_tires, values)
+        return text(strings, if (psi) R.string.plus_tg_report_tires_psi else R.string.tg_report_tires, values)
     }
 
     /** A string with its arguments, not escaped yet: each line escapes its text once. */

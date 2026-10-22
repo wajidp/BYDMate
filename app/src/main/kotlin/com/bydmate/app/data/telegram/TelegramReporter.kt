@@ -523,6 +523,7 @@ class TelegramReporter @Inject constructor(
             tripTariff = tariff,
             currencySymbol = settings.getCurrencySymbol(),
             sentryEnabled = readSentryEnabled(),
+            tyrePsi = com.bydmate.app.plus.units.PlusTyreUnit.psi(context),
         )
     }
 
