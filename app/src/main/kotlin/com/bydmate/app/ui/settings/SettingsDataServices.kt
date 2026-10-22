@@ -170,6 +170,8 @@ private fun DataServicesOverview(
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
         }
+        // BYDMate+ «Upload to BYDMate Cloud» (fork-only, see plus/upload).
+        com.bydmate.app.plus.upload.CloudUploadCard()
     }
 }
 
