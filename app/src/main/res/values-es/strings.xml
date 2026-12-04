@@ -2822,3 +2822,10 @@
     <string name="yir_unlock_later">Más tarde</string>
     <string name="yir_unlock_done">Listo</string>
 </resources>
+    <!-- play_audio automation action -->
+    <string name="automation_action_play_audio">Reproducir sonido</string>
+    <string name="auto_act_play_audio">Reproducir sonido</string>
+    <string name="automation_play_audio_label">Toca para elegir un archivo de audio…</string>
+    <string name="auto_msg_play_audio_empty">Acción n.º %1$d: no se ha elegido ningún archivo de audio</string>
+    <string name="dispatch_play_audio_failed">No se pudo reproducir el audio</string>
+</resources>
