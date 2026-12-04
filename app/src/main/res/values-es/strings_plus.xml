@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BYDMate+ only (fork). Kept out of strings.xml so upstream rebases never conflict. -->
+<resources>
+    <string name="plus_aeb_title">Mantener AEB desactivado</string>
+    <string name="plus_aeb_desc">Tras cada arranque, BYDMate+ desactiva una vez el frenado automático de emergencia en cuanto el coche va a menos de 10 km/h. Si vuelves a activar el AEB desde el menú del coche, se respeta hasta el siguiente arranque.</string>
+    <string name="plus_aeb_last">Último: %1$s</string>
+    <string name="plus_aeb_now">Ahora: %1$s</string>
+    <string name="plus_aeb_confirm_title">Aviso de seguridad</string>
+    <string name="plus_aeb_confirm_body">El AEB (frenado automático de emergencia) frena el coche por sí solo antes de una colisión. Con el AEB desactivado, el coche no frenará por sí solo cuando una colisión sea inminente.\n\nEres responsable de conducir con seguridad sin AEB, también cuando conduzca otra persona.</string>
+    <string name="plus_aeb_confirm_enable">Lo entiendo, mantenerlo desactivado</string>
+    <string name="plus_aeb_confirm_cancel">Cancelar</string>
+    <string name="plus_aeb_toast_switched_off">BYDMate+: AEB desactivado</string>
+    <string name="plus_aeb_test_sound">Reproducir sonido de prueba</string>
+    <string name="plus_tg_report_tires_psi">Neumáticos: %1$s psi</string>
+    <string name="plus_tyre_psi_title">Presión de neumáticos en psi</string>
+    <string name="plus_tyre_psi_desc">Los informes de Telegram muestran la presión de los neumáticos en psi con un decimal en lugar de bar.</string>
+    <string name="plus_upload_title">Subir a BYDMate Cloud</string>
+    <string name="plus_upload_desc">Envía viajes, cargas, instantáneas de la batería, puntos GPS, un registro de conducción por segundo y una muestra en vivo cada 30 s a tu servidor BYDMate Cloud. Solo lectura: nunca se envía nada al coche.</string>
+    <string name="plus_upload_server_label">Dirección del servidor</string>
+    <string name="plus_upload_token_label">Token del dispositivo</string>
+    <string name="plus_upload_token_saved">Token guardado: escribe uno nuevo para sustituirlo</string>
+    <string name="plus_upload_save">Guardar</string>
+    <string name="plus_upload_sync_now">Sincronizar ahora</string>
+    <string name="plus_upload_status">Estado: %1$s</string>
+    <string name="plus_upload_last_ok">Última sincronización: %1$s</string>
+    <string name="plus_upload_car">Coche: %1$s</string>
+    <string name="plus_upload_backlog">Filas pendientes de subir: %1$d</string>
+    <string name="plus_upload_error">Último error: %1$s</string>
+    <string name="plus_upload_state_off">desactivado</string>
+    <string name="plus_upload_state_no_token">sin token</string>
+    <string name="plus_upload_state_token_rejected">token rechazado: crea uno nuevo en el panel</string>
+    <string name="plus_upload_state_syncing">sincronizando…</string>
+    <string name="plus_upload_state_up_to_date">al día</string>
+    <string name="plus_upload_state_retrying">sin conexión, se reintentará más tarde</string>
+    <string name="plus_upload_state_failed">el servidor rechazó la solicitud, se reintentará en una hora</string>
+    <string name="plus_upload_token_invalid">El token contiene caracteres que un token no puede tener: cópialo de nuevo desde el panel.</string>
+    <string name="plus_diag_title">Volcado de diagnóstico</string>
+    <string name="plus_diag_desc">Envía a tu nube la cabecera técnica de tu último registro (dispositivo, ajustes, sondas, registro de fallos): sin logcat y sin comandos de voz, navegación, reglas, música ni lista de aplicaciones usadas. Primero graba un registro en la captura de registros.</string>
+    <string name="plus_diag_button">Subir el último volcado</string>
+    <string name="plus_diag_sending">Subiendo…</string>
+    <string name="plus_diag_sent">Enviado %1$s</string>
+    <string name="plus_diag_not_ready">Activa primero la subida, guarda el token y sincroniza una vez.</string>
+    <string name="plus_diag_no_dump">No se encontró ningún registro en Descargas: inicia y detén uno primero.</string>
+    <string name="plus_diag_no_header">Ese archivo no tiene cabecera de diagnóstico.</string>
+    <string name="plus_diag_failed">Error al subir: %1$s</string>
+</resources>
