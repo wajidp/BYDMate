@@ -2848,4 +2848,10 @@
     <string name="cells_trend_steady">Pareja en las %1$d mediciones</string>
     <string name="cells_trend_low">Por debajo del resto en %1$d de %2$d mediciones</string>
     <string name="cells_trend_varied">Desviada en %1$d de %2$d mediciones</string>
+    <!-- play_audio automation action -->
+    <string name="automation_action_play_audio">Reproducir sonido</string>
+    <string name="auto_act_play_audio">Reproducir sonido</string>
+    <string name="automation_play_audio_label">Toca para elegir un archivo de audio…</string>
+    <string name="auto_msg_play_audio_empty">Acción n.º %1$d: no se ha elegido ningún archivo de audio</string>
+    <string name="dispatch_play_audio_failed">No se pudo reproducir el audio</string>
 </resources>
