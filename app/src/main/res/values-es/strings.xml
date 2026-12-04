@@ -2922,4 +2922,11 @@
     <string name="auto_ui_test_wait_skip">Omitir la espera</string>
     <string name="auto_msg_wait_invalid">Acción #%1$d: completa la condición y un tiempo de espera de 5 a 300 s</string>
     <string name="auto_ui_err_hold_invalid">Condición %1$d: solo un parámetro del coche puede tener tiempo de permanencia, 10 min como máximo</string>
+
+    <!-- play_audio automation action -->
+    <string name="automation_action_play_audio">Reproducir sonido</string>
+    <string name="auto_act_play_audio">Reproducir sonido</string>
+    <string name="automation_play_audio_label">Toca para elegir un archivo de audio…</string>
+    <string name="auto_msg_play_audio_empty">Acción n.º %1$d: no se ha elegido ningún archivo de audio</string>
+    <string name="dispatch_play_audio_failed">No se pudo reproducir el audio</string>
 </resources>
