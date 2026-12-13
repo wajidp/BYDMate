@@ -75,6 +75,7 @@ internal fun PlayAudioActionControls(
     onUpdate: (ActionDef) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = BydTheme.colors
     val context = LocalContext.current
     val name = action.playAudioName()
     val uri = action.playAudioUri()
@@ -96,8 +97,8 @@ internal fun PlayAudioActionControls(
 
     Row(
         modifier = modifier
-            .background(CardSurface, RoundedCornerShape(6.dp))
-            .border(1.dp, CardBorder, RoundedCornerShape(6.dp))
+            .background(colors.cardSurface, RoundedCornerShape(6.dp))
+            .border(1.dp, colors.cardBorder, RoundedCornerShape(6.dp))
             .clickable { picker.launch(arrayOf("audio/*")) }
             .heightIn(min = FIELD_HEIGHT)
             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -106,14 +107,14 @@ internal fun PlayAudioActionControls(
         Icon(
             imageVector = Icons.Outlined.MusicNote,
             contentDescription = null,
-            tint = AccentTeal,
+            tint = colors.accentTeal,
             modifier = Modifier.size(20.dp)
         )
         Spacer(Modifier.width(6.dp))
         Text(
             text = preview,
             fontSize = 16.sp,
-            color = if (name.isBlank() && uri.isBlank()) TextSecondary else TextPrimary,
+            color = if (name.isBlank() && uri.isBlank()) colors.textSecondary else colors.textPrimary,
             maxLines = 1
         )
     }

@@ -1,5 +1,6 @@
 package com.bydmate.app.plus.aeb
 
+import com.bydmate.app.ui.theme.BydTheme
 import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.background
@@ -10,18 +11,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.bydmate.app.ui.theme.SocRed
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CancellationException
 
 /** BYDMate+: the floating widget's "AEB is off" mark — a 7 dp red dot in the card's top right corner. */
 @Composable
 fun AebOffDot(modifier: Modifier = Modifier) {
+    val colors = BydTheme.colors
     Box(
         modifier
             .padding(top = 6.dp, end = 6.dp)
             .size(7.dp)
-            .background(SocRed, CircleShape),
+            .background(colors.socRed, CircleShape),
     )
 }
 

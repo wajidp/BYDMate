@@ -22,20 +22,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bydmate.app.R
+import com.bydmate.app.ui.theme.BydTheme
 import com.bydmate.app.ui.components.AppAlertDialog
 import com.bydmate.app.ui.settings.SettingHint
 import com.bydmate.app.ui.settings.SettingToggleRow
-import com.bydmate.app.ui.theme.AccentOrange
-import com.bydmate.app.ui.theme.CardSurface
-import com.bydmate.app.ui.theme.CardSurfaceElevated
-import com.bydmate.app.ui.theme.TextPrimary
-import com.bydmate.app.ui.theme.TextSecondary
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.delay
 
 /** BYDMate+ «Keep AEB off» card. Switching it on asks for confirmation; switching it off does not. */
 @Composable
 fun AebKeepOffCard() {
+    val colors = BydTheme.colors
     val context = LocalContext.current
     val keeper = remember {
         EntryPointAccessors.fromApplication(context.applicationContext, AebEntryPoint::class.java).aebKeeper()
@@ -56,7 +53,7 @@ fun AebKeepOffCard() {
     Spacer(Modifier.height(8.dp))
     Card(
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = CardSurfaceElevated),
+        colors = CardDefaults.cardColors(containerColor = colors.cardSurfaceElevated),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(horizontal = 12.dp)) {
@@ -78,7 +75,7 @@ fun AebKeepOffCard() {
             last?.let { SettingHint(text = stringResource(R.string.plus_aeb_last, it)) }
             if (enabled) {
                 TextButton(onClick = { AebChime.play() }) {
-                    Text(stringResource(R.string.plus_aeb_test_sound), color = AccentOrange)
+                    Text(stringResource(R.string.plus_aeb_test_sound), color = colors.accentOrange)
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -88,12 +85,12 @@ fun AebKeepOffCard() {
     if (confirmOpen) {
         AppAlertDialog(
             onDismissRequest = { confirmOpen = false },
-            containerColor = CardSurface,
-            title = { Text(stringResource(R.string.plus_aeb_confirm_title), color = TextPrimary) },
+            containerColor = colors.cardSurface,
+            title = { Text(stringResource(R.string.plus_aeb_confirm_title), color = colors.textPrimary) },
             text = {
                 Text(
                     stringResource(R.string.plus_aeb_confirm_body),
-                    color = TextSecondary, fontSize = 14.sp, lineHeight = 19.sp,
+                    color = colors.textSecondary, fontSize = 14.sp, lineHeight = 19.sp,
                 )
             },
             confirmButton = {
@@ -101,11 +98,11 @@ fun AebKeepOffCard() {
                     confirmOpen = false
                     enabled = true
                     keeper.enabled = true
-                }) { Text(stringResource(R.string.plus_aeb_confirm_enable), color = AccentOrange) }
+                }) { Text(stringResource(R.string.plus_aeb_confirm_enable), color = colors.accentOrange) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmOpen = false }) {
-                    Text(stringResource(R.string.plus_aeb_confirm_cancel), color = TextSecondary)
+                    Text(stringResource(R.string.plus_aeb_confirm_cancel), color = colors.textSecondary)
                 }
             },
         )
