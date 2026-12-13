@@ -21,22 +21,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.bydmate.app.R
+import com.bydmate.app.ui.theme.BydTheme
 import com.bydmate.app.ui.settings.SettingActionRow
 import com.bydmate.app.ui.settings.SettingButtonStyle
 import com.bydmate.app.ui.settings.SettingHint
 import com.bydmate.app.ui.settings.SettingToggleRow
-import com.bydmate.app.ui.theme.AccentGreen
-import com.bydmate.app.ui.theme.CardBorder
-import com.bydmate.app.ui.theme.CardSurfaceElevated
-import com.bydmate.app.ui.theme.TextMuted
-import com.bydmate.app.ui.theme.TextSecondary
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -48,6 +43,7 @@ import java.util.Date
 /** BYDMate+ «Upload to BYDMate Cloud» card. The token is write-only: a saved one is never shown. */
 @Composable
 fun CloudUploadCard() {
+    val colors = BydTheme.colors
     val context = LocalContext.current
     val uploader = remember {
         EntryPointAccessors.fromApplication(context.applicationContext, UploadEntryPoint::class.java).cloudUploader()
@@ -81,7 +77,7 @@ fun CloudUploadCard() {
     Spacer(Modifier.height(8.dp))
     Card(
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = CardSurfaceElevated),
+        colors = CardDefaults.cardColors(containerColor = colors.cardSurfaceElevated),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(horizontal = 12.dp)) {
@@ -192,24 +188,25 @@ private fun UploadField(
     placeholder: String? = null,
     secret: Boolean = false,
 ) {
+    val colors = BydTheme.colors
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
-        placeholder = placeholder?.let { { Text(it, color = TextMuted) } },
+        placeholder = placeholder?.let { { Text(it, color = colors.textMuted) } },
         singleLine = true,
         visualTransformation = if (secret) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color.White,
-            focusedBorderColor = AccentGreen,
-            unfocusedBorderColor = CardBorder,
-            focusedLabelColor = AccentGreen,
-            unfocusedLabelColor = TextSecondary,
-            cursorColor = AccentGreen,
+            focusedTextColor = colors.textPrimary,
+            unfocusedTextColor = colors.textPrimary,
+            focusedBorderColor = colors.accentGreen,
+            unfocusedBorderColor = colors.cardBorder,
+            focusedLabelColor = colors.accentGreen,
+            unfocusedLabelColor = colors.textSecondary,
+            cursorColor = colors.accentGreen,
         ),
     )
 }

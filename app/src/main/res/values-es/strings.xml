@@ -2821,7 +2821,6 @@
     <string name="yir_unlock_footer_picked">✓ Rol «%1$s» activado. Cámbialo cuando quieras en Ajustes → Asistente</string>
     <string name="yir_unlock_later">Más tarde</string>
     <string name="yir_unlock_done">Listo</string>
-</resources>
     <!-- play_audio automation action -->
     <string name="automation_action_play_audio">Reproducir sonido</string>
     <string name="auto_act_play_audio">Reproducir sonido</string>
