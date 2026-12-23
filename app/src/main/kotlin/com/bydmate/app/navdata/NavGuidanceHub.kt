@@ -51,6 +51,10 @@ object NavGuidanceHub {
 
     enum class Source { A11Y, NOTIFICATION }
 
+    /** Whose guidance the hub holds (BYDMate+): one navigator at a time, the first keeps it until
+     *  its route ends or goes silent for [ACTIVE_TIMEOUT_MS]. */
+    enum class Owner { YANDEX, VELA, GOOGLE_MAPS }
+
     data class Snapshot(
         val active: Boolean = false,
         val maneuverGaode: Int = 0,
@@ -71,6 +75,9 @@ object NavGuidanceHub {
         // Where the held maneuver was read (#294): Source name and the raw input behind the code.
         val maneuverSource: String = "",
         val maneuverRaw: String = "",
+        val owner: Owner = Owner.YANDEX,
+        /** The route is on but the navigator has no turn to show (it is rerouting). */
+        val blank: Boolean = false,
     )
 
     /** Rich notification payload (donor listener merge). applyCamera=false is the
@@ -191,8 +198,72 @@ object NavGuidanceHub {
      *  must not write hub state the way [snapshot] does. */
     fun isActiveNow(): Boolean = current.active
 
+    /** True while another navigator holds the guidance: Yandex's reads then change nothing. Once
+     *  that route is over, its fields go, so the next Yandex read starts clean. */
+    private fun heldByOther(nowMs: Long): Boolean {
+        if (current.owner == Owner.YANDEX) return false
+        if (snapshot(nowMs).active) return true
+        clearRoute()
+        return false
+    }
+
+    private fun clearRoute() {
+        current = Snapshot()
+        nextStreet = ""
+        distanceSource = null
+        maneuverExpiryArmed = false
+    }
+
+    /** A complete read of [owner]'s navigator (BYDMate+): every field replaces the held one, so a
+     *  turn it does not name clears the arrow. False, and nothing changes, while another
+     *  navigator guides. */
+    @Synchronized
+    fun updateFromNavigator(
+        owner: Owner, data: NavGuidance, blank: Boolean = false, nowMs: Long = System.currentTimeMillis(),
+    ): Boolean {
+        val held = snapshot(nowMs)
+        if (held.active && held.owner != owner) return false
+        if (held.active) {
+            stats.refreshed(nowMs - held.lastUpdateMs)
+        } else {
+            clearRoute()
+            Log.i(TAG, "guidance active (owner=$owner)")
+            traceOn(Source.NOTIFICATION, nowMs)
+        }
+        lastNotifMs = nowMs
+        stats.notifRich++
+        countRead(held, data.maneuverGaode, data.distanceMeters)
+        val turn = data.maneuverGaode > 0
+        current = Snapshot(
+            active = true,
+            maneuverGaode = data.maneuverGaode,
+            maneuverGaodeMs = if (turn) nowMs else 0L,
+            distanceMeters = data.distanceMeters,
+            road = data.road,
+            etaSeconds = data.etaSeconds,
+            totalDistMeters = data.totalDistMeters,
+            lastUpdateMs = nowMs,
+            maneuverSource = if (turn) owner.name.lowercase() else "",
+            maneuverRaw = data.maneuverRaw,
+            owner = owner,
+            blank = blank,
+        )
+        return true
+    }
+
+    /** [owner]'s navigator said its route is over; nothing happens unless it holds the guidance. */
+    @Synchronized
+    fun endFromNavigator(owner: Owner, nowMs: Long = System.currentTimeMillis()) {
+        val held = snapshot(nowMs)
+        if (!held.active || held.owner != owner) return
+        clearRoute()
+        Log.i(TAG, "guidance inactive: $owner ended its route")
+        traceOff(OFF_NAVIGATOR, held, nowMs)
+    }
+
     @Synchronized
     fun update(data: NavGuidance, source: Source, nowMs: Long = System.currentTimeMillis()) {
+        if (heldByOther(nowMs)) return
         val prev = dropOnDistanceJump(
             dropOnStreetChange(current, data.maneuverGaode, if (data.roadIsNextStreet) data.road else "", source),
             data.maneuverGaode, data.distanceMeters, source, nowMs,
@@ -237,6 +308,7 @@ object NavGuidanceHub {
      */
     @Synchronized
     fun updateFromNotification(rich: RichUpdate, nowMs: Long = System.currentTimeMillis()) {
+        if (heldByOther(nowMs)) return
         // #170: the first player notification after Alice interrupts guidance often has
         // no navigation payload at all (extras fallback returns an all-empty RichUpdate).
         // Activating the hub on that carries no maneuver/distance, so displayDistance()
@@ -375,6 +447,7 @@ object NavGuidanceHub {
      *  active and not yet expired; never starts or revives one, and touches no other field. */
     @Synchronized
     fun keepAlive(nowMs: Long = System.currentTimeMillis()) {
+        if (current.owner != Owner.YANDEX) return
         maneuverExpiryArmed = true
         val s = current
         if (!s.active || nowMs - s.lastUpdateMs > ACTIVE_TIMEOUT_MS) return
@@ -388,6 +461,7 @@ object NavGuidanceHub {
      *  ACTIVE_TIMEOUT_MS. Fresh state = no-op. */
     @Synchronized
     fun deactivateFromNotificationGrace(nowMs: Long = System.currentTimeMillis()) {
+        if (current.owner != Owner.YANDEX) return
         maneuverExpiryArmed = true
         val s = current
         if (!s.active) return
@@ -403,6 +477,7 @@ object NavGuidanceHub {
     /** NavA11yFeed: a navigator read without guidance. */
     @Synchronized
     fun countA11yNoGuidance() {
+        if (current.owner != Owner.YANDEX) return
         maneuverExpiryArmed = true
         if (current.active) stats.a11yNoGuidance++
     }
@@ -411,6 +486,7 @@ object NavGuidanceHub {
     @Synchronized
     fun a11yBlind(blind: Boolean, nowMs: Long = System.currentTimeMillis()) {
         a11yBlindNow = blind
+        if (current.owner != Owner.YANDEX) return
         maneuverExpiryArmed = true
         if (!current.active) return
         if (blind) stats.blind(nowMs) else stats.seen(nowMs)
@@ -419,6 +495,7 @@ object NavGuidanceHub {
     /** The notification listener: a navigator post that carried nothing for the hub. */
     @Synchronized
     fun countNotifEmpty() {
+        if (current.owner != Owner.YANDEX) return
         maneuverExpiryArmed = true
         if (current.active) stats.notifEmpty++
     }
@@ -485,4 +562,5 @@ object NavGuidanceHub {
 
     private const val OFF_SILENCE = "silence-90s"
     private const val OFF_NOTIF_GRACE = "notif-grace"
+    private const val OFF_NAVIGATOR = "navigator-ended"
 }
