@@ -262,6 +262,7 @@ object NavGuidanceHub {
     }
 
     @Synchronized
+    @Suppress("CyclomaticComplexMethod") // upstream's method plus one BYDMate+ line, kept whole for its rebases
     fun update(data: NavGuidance, source: Source, nowMs: Long = System.currentTimeMillis()) {
         if (heldByOther(nowMs)) return
         val prev = dropOnDistanceJump(

@@ -48,7 +48,8 @@ class NavSampleRecorder(private val dir: File, private val nowMs: () -> Long = {
         val drawn = pictures.mapValues { pixels(it.value).contentHashCode() }.hashCode()
         val content = json.toString().hashCode() * 31 + drawn
         val before = last[pkg]
-        if (before != null && (before.content == content || before.pictures == drawn && now - before.atMs < TEXT_GAP_MS)) return
+        if (before?.content == content) return
+        if (before?.pictures == drawn && now - before.atMs < TEXT_GAP_MS) return
         last[pkg] = Last(content, drawn, now)
 
         dir.mkdirs()

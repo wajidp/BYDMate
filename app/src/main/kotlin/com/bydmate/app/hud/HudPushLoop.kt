@@ -68,6 +68,7 @@ class HudPushLoop(
     }
 
     /** One tick; returns whether guidance was active (input for the next tick). */
+    @Suppress("CyclomaticComplexMethod") // upstream's method plus one BYDMate+ line, kept whole for its rebases
     internal fun tick(wasActive: Boolean): Boolean {
         val s = NavGuidanceHub.snapshot(nowMsProvider())
         if (!s.active) {

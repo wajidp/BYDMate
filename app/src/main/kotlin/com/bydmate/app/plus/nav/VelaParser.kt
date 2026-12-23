@@ -33,18 +33,21 @@ object VelaParser {
         }
     }
 
+    /** The pictures that point to one side. */
+    private val TURNS = mapOf(
+        Glyph.LEFT to (TurnSide.LEFT to NavManeuverCodes.GAODE_LEFT),
+        Glyph.RIGHT to (TurnSide.RIGHT to NavManeuverCodes.GAODE_RIGHT),
+        Glyph.SLIGHT_LEFT to (TurnSide.LEFT to NavManeuverCodes.GAODE_SLIGHT_LEFT),
+        Glyph.SLIGHT_RIGHT to (TurnSide.RIGHT to NavManeuverCodes.GAODE_SLIGHT_RIGHT),
+        Glyph.SHARP_LEFT to (TurnSide.LEFT to NavManeuverCodes.GAODE_HARD_LEFT),
+        Glyph.SHARP_RIGHT to (TurnSide.RIGHT to NavManeuverCodes.GAODE_HARD_RIGHT),
+    )
+
     /** The picture decides; without one, the words. 0 when the two name opposite sides. */
     private fun code(instruction: String, glyph: Glyph?): Int {
         val side = VelaText.side(instruction)
-        fun turn(drawn: TurnSide, code: Int) = if (side == TurnSide.NONE || side == drawn) code else 0
+        TURNS[glyph]?.let { (drawn, code) -> return if (side == TurnSide.NONE || side == drawn) code else 0 }
         return when (glyph) {
-            null -> VelaText.turnCode(instruction)
-            Glyph.LEFT -> turn(TurnSide.LEFT, NavManeuverCodes.GAODE_LEFT)
-            Glyph.RIGHT -> turn(TurnSide.RIGHT, NavManeuverCodes.GAODE_RIGHT)
-            Glyph.SLIGHT_LEFT -> turn(TurnSide.LEFT, NavManeuverCodes.GAODE_SLIGHT_LEFT)
-            Glyph.SLIGHT_RIGHT -> turn(TurnSide.RIGHT, NavManeuverCodes.GAODE_SLIGHT_RIGHT)
-            Glyph.SHARP_LEFT -> turn(TurnSide.LEFT, NavManeuverCodes.GAODE_HARD_LEFT)
-            Glyph.SHARP_RIGHT -> turn(TurnSide.RIGHT, NavManeuverCodes.GAODE_HARD_RIGHT)
             Glyph.UTURN -> NavManeuverCodes.GAODE_UTURN
             Glyph.STRAIGHT -> NavManeuverCodes.GAODE_STRAIGHT
             Glyph.MERGE -> when (side) {
@@ -54,6 +57,7 @@ object VelaParser {
             }
             Glyph.ROUNDABOUT -> VelaText.roundaboutCode(instruction)
             Glyph.FLAG -> NavManeuverCodes.GAODE_ARRIVE
+            else -> VelaText.turnCode(instruction)
         }
     }
 

@@ -113,16 +113,16 @@ object VelaText {
         instruction.split(NAME_START_RE, limit = 2)[0].lowercase()
 
     private fun number(re: Regex, s: String): Int = re.find(s)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+}
 
-    private fun metres(number: String, unit: String): Int {
-        val n = number.replace(',', '.').toDoubleOrNull() ?: return 0
-        val perUnit = when (unit.lowercase()) {
-            "km" -> 1000.0
-            "mi" -> 1609.344
-            "yd" -> 0.9144
-            "ft" -> 0.3048
-            else -> 1.0
-        }
-        return (n * perUnit).roundToInt()
+private fun metres(number: String, unit: String): Int {
+    val n = number.replace(',', '.').toDoubleOrNull() ?: return 0
+    val perUnit = when (unit.lowercase()) {
+        "km" -> 1000.0
+        "mi" -> 1609.344
+        "yd" -> 0.9144
+        "ft" -> 0.3048
+        else -> 1.0
     }
+    return (n * perUnit).roundToInt()
 }
