@@ -63,7 +63,11 @@ internal class UploadStore(
         val d = db()
         val acked = parseWatermarks(meta(d, KEY_ACKED))
         return UploadSchema.TRACKED.sumOf { t ->
-            d.query("SELECT COUNT(*) FROM ${UploadSchema.ROWS} WHERE tbl = ? AND version > ?", arrayOf(t, acked[t] ?: 0L))
+            val skip = UploadSchema.notUploaded(t, tableColumns(d, t))
+            d.query(
+                "SELECT COUNT(*) FROM ${UploadSchema.ROWS} WHERE tbl = ? AND version > ?$skip",
+                arrayOf(t, acked[t] ?: 0L),
+            )
                 .use { if (it.moveToFirst()) it.getInt(0) else 0 }
         }
     }
@@ -310,7 +314,7 @@ internal class UploadStore(
         val sql = "SELECT r.room_id AS plus_room_id, r.record_id AS plus_record_id, r.version AS plus_version, " +
             "r.deleted AS plus_deleted, r.natural_key AS plus_natural_key, r.reason AS plus_reason, $select " +
             "FROM ${UploadSchema.ROWS} r LEFT JOIN `$table` t ON t.id = r.room_id " +
-            "WHERE r.tbl = ? AND r.version > ? ORDER BY r.version LIMIT ?"
+            "WHERE r.tbl = ? AND r.version > ?${UploadSchema.notUploaded(table, columns, "r.")} ORDER BY r.version LIMIT ?"
         return d.query(sql, arrayOf<Any>(table, from, limit)).use { c ->
             val idIndex = OWN_COLUMNS + columns.indexOf("id")
             buildList {
