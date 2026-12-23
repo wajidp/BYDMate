@@ -6,9 +6,11 @@ import android.graphics.Bitmap
 import android.graphics.drawable.Icon
 import android.os.Process
 import android.service.notification.StatusBarNotification
+import android.widget.RemoteViews
 import com.bydmate.app.media.MediaSessionListenerService
 import com.bydmate.app.media.NaviNotificationLane
 import com.bydmate.app.navdata.NavGuidanceHub
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -38,11 +40,14 @@ class NavigatorFeedTest {
     private val prefs = context.getSharedPreferences(NavigatorFeed.PREFS, Context.MODE_PRIVATE)
     private val exec = FakeExecutor()
     private var now = 1_000_000L
-    private val feed = NavigatorFeed(context, exec) { now }
+    private val samples = File(context.cacheDir, "samples")
+    private val recorder = NavSampleRecorder(samples) { now }
+    private val feed = NavigatorFeed(context, exec, recorder) { now }
 
     @Before fun reset() {
         NavGuidanceHub.reset()
         prefs.edit().clear().commit()
+        samples.deleteRecursively()
     }
 
     private fun hub() = NavGuidanceHub.snapshot(now)
@@ -150,6 +155,33 @@ class NavigatorFeedTest {
         feed.onPosted(sbn(notification(rightTurn).apply { extras = null }))
         feed.onRemoved(sbn(notification(rightTurn).apply { extras = null }))
         assertFalse(hub().active)
+    }
+
+    @Test fun `Google Maps is only recorded, and only while the recorder runs`() {
+        val maps = "com.google.android.apps.maps"
+        assertFalse(feed.handles(maps))
+        recorder.start()
+        assertTrue(feed.handles(maps))
+        feed.onPosted(sbn(notification(rightTurn, glyph = Glyph.RIGHT).apply { flags = Notification.FLAG_ONGOING_EVENT }, pkg = maps))
+        feed.onRemoved(sbn(notification(rightTurn), pkg = maps))
+        assertFalse(hub().active)
+        assertTrue(exec.delayed.isEmpty())
+        assertEquals(1, recorder.count())
+        assertTrue(samples.list()!!.any { it.endsWith("-large.png") })
+    }
+
+    @Test fun `a picture inside a custom view is recorded`() {
+        val views = RemoteViews(context.packageName, android.R.layout.activity_list_item)
+        views.setImageViewBitmap(android.R.id.icon, Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888))
+        val n = Notification.Builder(context, "x").setCustomContentView(views).build()
+        assertTrue(NotificationPictures.of(context, n).keys.any { it.startsWith("view") })
+    }
+
+    @Test fun `Vela is recorded and still guides`() {
+        recorder.start()
+        feed.onPosted(sbn(notification(rightTurn).apply { flags = Notification.FLAG_ONGOING_EVENT }))
+        assertEquals(1, recorder.count())
+        assertEquals(2, hub().maneuverGaode)
     }
 
     @Test fun `the listener sends Vela to the feed and Yandex to its lane`() {
