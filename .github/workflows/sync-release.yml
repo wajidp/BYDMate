@@ -91,10 +91,11 @@ jobs:
           python3 -I scripts/plus-english-readme.py .
           if ! git diff --quiet -- .github/README.md; then
             git add .github/README.md
-            # Folded into the commit that added the page, so the patch stack does not grow per release.
-            first=$(git log --reverse --format=%H "${{ steps.sync.outputs.new_base }}..HEAD" -- .github/README.md | head -1)
-            if [ -n "$first" ]; then
-              git commit --fixup="$first"
+            # Folded into the last commit that touched the page, so the patch stack does not grow per
+            # release (an earlier one would conflict with the page commits after it).
+            last=$(git log -1 --format=%H "${{ steps.sync.outputs.new_base }}..HEAD" -- .github/README.md)
+            if [ -n "$last" ]; then
+              git commit --fixup="$last"
               GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash "${{ steps.sync.outputs.new_base }}"
             else
               git commit -m "docs(plus): English front page from upstream README.en.md"
