@@ -43,4 +43,10 @@
     <string name="plus_diag_no_dump">在“下载”中未找到日志录制——请先开始并停止一次录制。</string>
     <string name="plus_diag_no_header">该文件没有诊断头部。</string>
     <string name="plus_diag_failed">上传失败：%1$s</string>
+    <string name="plus_nav_vela_title">在抬头显示上显示 Vela</string>
+    <string name="plus_nav_vela_desc">在挡风玻璃上显示 Vela 的转向提示。请将 Vela 的语言设为英语。</string>
+    <string name="plus_nav_record_title">录制导航样本</string>
+    <string name="plus_nav_record_desc">用于添加 Google 地图支持。最多 30 分钟内，将 Google 地图和 Vela 的导航通知（包括街道名称）保存在本车上，不会上传。</string>
+    <string name="plus_nav_samples">已保存样本：%1$d</string>
+    <string name="plus_nav_samples_delete">删除样本</string>
 </resources>

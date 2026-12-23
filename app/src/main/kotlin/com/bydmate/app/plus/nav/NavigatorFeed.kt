@@ -19,6 +19,8 @@ class NavigatorFeed(
     private val context: Context,
     private val executor: NaviNotificationLane.LaneExecutor = NaviNotificationLane.ThreadLaneExecutor(),
     private val recorder: NavSampleRecorder = NavSampleRecorder.get(context),
+    /** Apart from [executor]: drawing pictures must not make a turn late. */
+    private val recordExecutor: NaviNotificationLane.LaneExecutor = NaviNotificationLane.ThreadLaneExecutor(),
     private val nowMs: () -> Long = { System.currentTimeMillis() },
 ) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -35,8 +37,9 @@ class NavigatorFeed(
             val n = sbn.notification
             executor.execute { guarded { take(n) } }
         }
-        // After the guidance: drawing the pictures takes time.
-        if (recorder.recording) executor.execute { guarded { record(sbn) } }
+        if (recorder.recording && sbn.notification.flags and Notification.FLAG_ONGOING_EVENT != 0) {
+            recordExecutor.execute { guarded { record(sbn) } }
+        }
     }
 
     /** Vela takes its notification down and puts it up again in one step, so the end waits. */
@@ -48,7 +51,10 @@ class NavigatorFeed(
         }
     }
 
-    fun shutdown() = executor.shutdownNow()
+    fun shutdown() {
+        executor.shutdownNow()
+        recordExecutor.shutdownNow()
+    }
 
     private fun isVelaDrive(sbn: StatusBarNotification) = sbn.packageName == VELA && sbn.id == VELA_ID
 

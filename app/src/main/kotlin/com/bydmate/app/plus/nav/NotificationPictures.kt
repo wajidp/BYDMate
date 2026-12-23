@@ -43,7 +43,7 @@ internal object NotificationPictures {
 
     @Suppress("DEPRECATION") // Bundle.get: the type is what is asked
     private fun picture(context: Context, n: Notification, key: String): Bitmap? = when (val value = n.extras.get(key)) {
-        is Bitmap -> value
+        is Bitmap -> value.copy(Bitmap.Config.ARGB_8888, false) // a hardware one has no readable pixels
         is Icon -> value.loadDrawable(context)?.let(::draw)
         else -> null
     }

@@ -1279,8 +1279,10 @@ class SettingsViewModelTest {
     @Test fun `the diagnostic header text is pinned as a whole`() = runTest {
         val ctx: Context = ApplicationProvider.getApplicationContext()
         // The header prints process-wide state that another test class in the same JVM may have left behind:
-        // the self-heal history and the live state of the cluster projection object. Both start as on a cold start.
+        // the self-heal history, the navigation hub and the live state of the cluster projection object. All start
+        // as on a cold start.
         com.bydmate.app.service.GrantSelfHeal.clearHistory()
+        com.bydmate.app.navdata.NavGuidanceHub.reset()
         io.mockk.mockkObject(com.bydmate.app.cluster.ClusterProjectionManager)
         io.mockk.every { com.bydmate.app.cluster.ClusterProjectionManager.diag() } returns
             com.bydmate.app.cluster.ClusterProjectionManager.Diag(

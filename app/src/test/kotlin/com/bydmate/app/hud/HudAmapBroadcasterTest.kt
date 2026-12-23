@@ -258,4 +258,15 @@ class HudAmapBroadcasterTest {
         assertEquals(0, i.getIntExtra("SEG_REMAIN_DIS", -99))
         assertEquals("0 m", i.getStringExtra("SEG_REMAIN_DIS_AUTO"))
     }
+
+    /** BYDMate+: 0 from these navigators means "not sure", so no arrow; Yandex's stays as it was. */
+    @Test
+    fun an_unknown_turn_of_another_navigator_is_not_drawn_straight() {
+        installAmapService()
+        val b = HudAmapBroadcaster(context)
+        b.onSnapshot(snapshot(maneuverGaode = 0).copy(owner = NavGuidanceHub.Owner.VELA))
+        assertEquals(0, shadowApp.broadcastIntents.last().getIntExtra("NEW_ICON", -99))
+        b.onSnapshot(snapshot(maneuverGaode = 0))
+        assertEquals(9, shadowApp.broadcastIntents.last().getIntExtra("NEW_ICON", -99))
+    }
 }

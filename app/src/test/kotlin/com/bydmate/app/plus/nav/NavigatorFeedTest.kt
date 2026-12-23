@@ -42,7 +42,8 @@ class NavigatorFeedTest {
     private var now = 1_000_000L
     private val samples = File(context.cacheDir, "samples")
     private val recorder = NavSampleRecorder(samples) { now }
-    private val feed = NavigatorFeed(context, exec, recorder) { now }
+    private val recordExec = FakeExecutor()
+    private val feed = NavigatorFeed(context, exec, recorder, recordExec) { now }
 
     @Before fun reset() {
         NavGuidanceHub.reset()
@@ -175,6 +176,27 @@ class NavigatorFeedTest {
         views.setImageViewBitmap(android.R.id.icon, Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888))
         val n = Notification.Builder(context, "x").setCustomContentView(views).build()
         assertTrue(NotificationPictures.of(context, n).keys.any { it.startsWith("view") })
+    }
+
+    @Test fun `recording runs apart from the guidance and skips what is not ongoing`() {
+        recorder.start()
+        feed.onPosted(sbn(notification(rightTurn)))
+        assertEquals(1, exec.executed)
+        assertEquals(0, recordExec.executed)
+        feed.onPosted(sbn(notification(rightTurn).apply { flags = Notification.FLAG_ONGOING_EVENT }))
+        assertEquals(2, exec.executed)
+        assertEquals(1, recordExec.executed)
+    }
+
+    @Test fun `a picture that cannot be read costs only itself`() {
+        recorder.start()
+        val dead = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).apply { recycle() }
+        feed.onPosted(sbn(notification(rightTurn, glyph = Glyph.RIGHT).apply {
+            flags = Notification.FLAG_ONGOING_EVENT
+            extras.putParcelable("turn", dead)
+        }))
+        assertEquals(1, recorder.count())
+        assertTrue(samples.list()!!.any { it.endsWith("-large.png") })
     }
 
     @Test fun `Vela is recorded and still guides`() {

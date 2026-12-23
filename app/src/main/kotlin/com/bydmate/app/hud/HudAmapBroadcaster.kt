@@ -120,7 +120,9 @@ class HudAmapBroadcaster(private val context: Context) {
         intent.putExtra("EXTRA_IS_FOREGROUND", 0)
         intent.putExtra("IS_BYD_MAP", true)
         intent.putExtra("IS_BYD_BAIDU_MAP", false)
-        intent.putExtra("NEW_ICON", gaodeToAmapIcon(s.maneuverGaode))
+        // BYDMate+: another navigator's 0 means "not sure", and the table's default is a straight arrow.
+        val unsure = s.maneuverGaode == 0 && s.owner != NavGuidanceHub.Owner.YANDEX
+        intent.putExtra("NEW_ICON", if (unsure) 0 else gaodeToAmapIcon(s.maneuverGaode))
         if (s.maneuverGaode in 25..34) {
             intent.putExtra("ROUNG_ABOUT_NUM", s.maneuverGaode - 24)
         }

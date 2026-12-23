@@ -6,6 +6,7 @@ import android.content.ContextWrapper
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import com.bydmate.app.diagnostics.TraceRecorder
+import com.bydmate.app.navdata.NavGuidance
 import com.bydmate.app.navdata.NavGuidanceHub
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -206,5 +207,21 @@ class HudAmapClusterLoopTest {
         assertFalse(HudAmapClusterLoop.killLeftover(context, prefs))
         assertEquals("byd.intent.action.KILL_BydAutoMap", sent().single().action)
         assertFalse(prefs.contains(HudAmapClusterLoop.KEY_AMAP_CLUSTER_LEFT))
+    }
+
+    /** BYDMate+: a frame would draw "0 m" with no street. */
+    @Test fun `a navigator that reroutes takes the card down, and its next step brings it back`() {
+        val vela = NavGuidanceHub.Owner.VELA
+        val loop = loop()
+        NavGuidanceHub.updateFromNavigator(vela, NavGuidance(maneuverGaode = 2, distanceMeters = 300), nowMs = clock)
+        loop.tick()
+        NavGuidanceHub.updateFromNavigator(vela, NavGuidance(), blank = true, nowMs = clock)
+        shadowApp.clearBroadcastIntents()
+        repeat(3) { loop.tick() }
+        assertEquals(1L, loop.killsSent)
+        assertEquals(1L, loop.framesSent)
+        NavGuidanceHub.updateFromNavigator(vela, NavGuidance(maneuverGaode = 1, distanceMeters = 200), nowMs = clock)
+        loop.tick()
+        assertEquals(2L, loop.framesSent)
     }
 }

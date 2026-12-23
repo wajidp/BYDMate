@@ -118,7 +118,8 @@ class HudAmapClusterLoop(
      *  TYPE 0; the first one since the last KILL writes the leftover key, only once it went out. */
     internal fun tick() {
         val s = NavGuidanceHub.snapshot(nowMsProvider())
-        if (!s.active) {
+        // BYDMate+: a rerouting navigator has nothing to draw; a frame would show "0 m".
+        if (!s.active || s.blank) {
             if (sentSinceKill) kill()
             return
         }

@@ -29,6 +29,7 @@ object VelaText {
     private val NAME_START_RE = Regex("""\s(?:onto|on(?!\s+the\s+(?:left|right)\b)|toward|at)\s""", RegexOption.IGNORE_CASE)
     private val LEFT_RE = Regex("""\bleft\b""")
     private val RIGHT_RE = Regex("""\bright\b""")
+    private val LEAVES_RE = Regex("""\b(?:left|right|turn|exit|ramp|fork|keep)\b""")
     private val EXIT_RE = Regex("""\b(\d+(?:st|nd|rd|th)|[a-z]+)\s+exit\b""", RegexOption.IGNORE_CASE)
     private val EXIT_WORDS = listOf(
         "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth",
@@ -97,6 +98,9 @@ object VelaText {
         }
     }
 
+    /** The words name a side, a turn or a way off the road: anything but driving straight on. */
+    fun leavesRoad(instruction: String): Boolean = LEAVES_RE.containsMatchIn(turnWords(instruction))
+
     fun roundaboutCode(instruction: String): Int =
         roundaboutExit(instruction)?.let { NavManeuverCodes.GAODE_ROUNDABOUT_EXIT + it }
             ?: NavManeuverCodes.GAODE_ROUNDABOUT_ENTER
@@ -112,8 +116,9 @@ object VelaText {
     private fun turnWords(instruction: String): String =
         instruction.split(NAME_START_RE, limit = 2)[0].lowercase()
 
-    private fun number(re: Regex, s: String): Int = re.find(s)?.groupValues?.get(1)?.toIntOrNull() ?: 0
 }
+
+private fun number(re: Regex, s: String): Int = re.find(s)?.groupValues?.get(1)?.toIntOrNull() ?: 0
 
 private fun metres(number: String, unit: String): Int {
     val n = number.replace(',', '.').toDoubleOrNull() ?: return 0

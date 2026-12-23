@@ -49,17 +49,22 @@ object VelaParser {
         TURNS[glyph]?.let { (drawn, code) -> return if (side == TurnSide.NONE || side == drawn) code else 0 }
         return when (glyph) {
             Glyph.UTURN -> NavManeuverCodes.GAODE_UTURN
-            Glyph.STRAIGHT -> NavManeuverCodes.GAODE_STRAIGHT
+            Glyph.STRAIGHT -> straight(instruction)
             Glyph.MERGE -> when (side) {
                 TurnSide.LEFT -> NavManeuverCodes.GAODE_SLIGHT_LEFT
                 TurnSide.RIGHT -> NavManeuverCodes.GAODE_SLIGHT_RIGHT
-                TurnSide.NONE -> NavManeuverCodes.GAODE_STRAIGHT
+                TurnSide.NONE -> straight(instruction)
             }
             Glyph.ROUNDABOUT -> VelaText.roundaboutCode(instruction)
             Glyph.FLAG -> NavManeuverCodes.GAODE_ARRIVE
             else -> VelaText.turnCode(instruction)
         }
     }
+
+    /** Vela also draws straight and merge when it does not know the side: then the words name a
+     *  turn, and a straight arrow would send the driver past it. */
+    private fun straight(instruction: String): Int =
+        if (VelaText.leavesRoad(instruction)) 0 else NavManeuverCodes.GAODE_STRAIGHT
 
     /** At a stop the title is the stop's name alone. */
     private fun road(instruction: String, glyph: Glyph?): String {

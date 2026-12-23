@@ -30,6 +30,15 @@ class VelaParserTest {
             Triple("Enter the circle", Glyph.ROUNDABOUT, 13),
             Triple("Arrive at Home", Glyph.FLAG, 48),
             Triple("Take the ferry", null, 0),
+            // Vela draws straight and merge also when it does not know the side.
+            Triple("Keep left at the fork", Glyph.STRAIGHT, 0),
+            Triple("Turn onto Main St", Glyph.STRAIGHT, 0),
+            Triple("Take the exit", Glyph.STRAIGHT, 0),
+            Triple("Take exit 4A to merge onto I-5 N", Glyph.MERGE, 0),
+            Triple("Take the ramp toward Airport", Glyph.MERGE, 0),
+            Triple("Take the ramp on the right toward Airport", Glyph.MERGE, 4),
+            Triple("Return to the route", Glyph.STRAIGHT, 11),
+            Triple("Continue on Exit Rd", Glyph.STRAIGHT, 11),
         ).forEach { (text, glyph, code) -> assertEquals("$text / $glyph", code, guiding(text, glyph).maneuverGaode) }
     }
 

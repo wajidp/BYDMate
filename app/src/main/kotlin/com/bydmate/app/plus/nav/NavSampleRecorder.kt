@@ -12,14 +12,15 @@ import org.json.JSONObject
  *  only after [start], for [LIMIT_MS] or [MAX_SAMPLES]. The files name streets; nothing sends them. */
 class NavSampleRecorder(private val dir: File, private val nowMs: () -> Long = { System.currentTimeMillis() }) {
 
-    private var startedMs: Long? = null
-    private var sequence = 0
+    // Volatile: the listener asks [recording] on a binder thread and must not wait for the disk.
+    @Volatile private var startedMs: Long? = null
+    @Volatile private var sequence = 0
     private val last = HashMap<String, Last>()
 
     private class Last(val content: Int, val pictures: Int, val atMs: Long)
 
     val recording: Boolean
-        @Synchronized get() {
+        get() {
             val since = startedMs ?: return false
             return nowMs() - since < LIMIT_MS && sequence < MAX_SAMPLES
         }
