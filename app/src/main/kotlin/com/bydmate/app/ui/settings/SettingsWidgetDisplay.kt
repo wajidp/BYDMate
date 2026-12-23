@@ -71,6 +71,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import com.bydmate.app.hud.HudController
+import com.bydmate.app.plus.nav.NavSourcesCard
 import com.bydmate.app.split.SplitFreeformVerdict
 
 @StringRes
@@ -813,6 +814,8 @@ internal fun HudProjectionSection() {
         if (hudStatus != HudController.Status.CLUSTER_ONLY) {
             SettingHint(text = stringResource(R.string.settings_hud_hint))
         }
+        SettingDivider()
+        NavSourcesCard()
         // Outside the switch: the check is meant to run with HUD output turned off too.
         SettingDivider()
         HudCheckRow(onWayChosen = { hudMode = it })

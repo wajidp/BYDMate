@@ -43,4 +43,10 @@
     <string name="plus_diag_no_dump">Nie znaleziono nagrania logów w Pobranych — najpierw rozpocznij i zatrzymaj nagranie.</string>
     <string name="plus_diag_no_header">Ten plik nie ma nagłówka diagnostycznego.</string>
     <string name="plus_diag_failed">Wysyłanie nie powiodło się: %1$s</string>
+    <string name="plus_nav_vela_title">Vela na HUD</string>
+    <string name="plus_nav_vela_desc">Pokazuje manewry z Vela na szybie. Ustaw w Vela język angielski.</string>
+    <string name="plus_nav_record_title">Nagrywaj próbki nawigacji</string>
+    <string name="plus_nav_record_desc">Potrzebne, aby dodać Google Maps. Przez maksymalnie 30 minut zapisuje w tym aucie powiadomienia nawigacyjne Google Maps i Vela, razem z nazwami ulic. Nic nie jest wysyłane.</string>
+    <string name="plus_nav_samples">Zapisane próbki: %1$d</string>
+    <string name="plus_nav_samples_delete">Usuń próbki</string>
 </resources>

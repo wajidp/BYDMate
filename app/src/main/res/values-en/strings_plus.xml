@@ -43,4 +43,10 @@
     <string name="plus_diag_no_dump">No log recording found in Downloads — start and stop one first.</string>
     <string name="plus_diag_no_header">That file has no diagnostic header.</string>
     <string name="plus_diag_failed">Upload failed: %1$s</string>
+    <string name="plus_nav_vela_title">Vela on the HUD</string>
+    <string name="plus_nav_vela_desc">Shows Vela\'s turns on the windshield. Set Vela\'s language to English.</string>
+    <string name="plus_nav_record_title">Record navigation samples</string>
+    <string name="plus_nav_record_desc">For adding Google Maps. Saves its and Vela\'s navigation notifications on this car for up to 30 minutes, including street names. Nothing is uploaded.</string>
+    <string name="plus_nav_samples">Saved samples: %1$d</string>
+    <string name="plus_nav_samples_delete">Delete samples</string>
 </resources>

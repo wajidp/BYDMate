@@ -43,4 +43,10 @@
     <string name="plus_diag_no_dump">В «Загрузках» нет записи логов — сначала начните и остановите запись.</string>
     <string name="plus_diag_no_header">В этом файле нет диагностического заголовка.</string>
     <string name="plus_diag_failed">Не отправлено: %1$s</string>
+    <string name="plus_nav_vela_title">Vela на проекции</string>
+    <string name="plus_nav_vela_desc">Показывает повороты Vela на лобовом стекле. Язык Vela должен быть английским.</string>
+    <string name="plus_nav_record_title">Записывать образцы навигации</string>
+    <string name="plus_nav_record_desc">Нужно, чтобы добавить Google Maps. До 30 минут сохраняет на этой машине навигационные уведомления Google Maps и Vela, включая названия улиц. Никуда не отправляется.</string>
+    <string name="plus_nav_samples">Сохранено образцов: %1$d</string>
+    <string name="plus_nav_samples_delete">Удалить образцы</string>
 </resources>

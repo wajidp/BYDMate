@@ -13,7 +13,8 @@ import re
 import sys
 
 NOTE = """> **BYDMate+** is a fork of [AndyShaman/BYDMate](https://github.com/AndyShaman/BYDMate) that follows
-> every upstream release and adds a few extras (Keep AEB off, play-audio automation action).
+> every upstream release and adds a few extras (Keep AEB off, play-audio automation action, turns
+> from the Vela navigator on the windshield HUD).
 > Builds: [Releases](https://github.com/wajidp/BYDMate/releases). Everything below is the upstream
 > English README, except where marked BYDMate+.
 

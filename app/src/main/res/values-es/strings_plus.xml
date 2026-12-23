@@ -43,4 +43,10 @@
     <string name="plus_diag_no_dump">No se encontró ningún registro en Descargas: inicia y detén uno primero.</string>
     <string name="plus_diag_no_header">Ese archivo no tiene cabecera de diagnóstico.</string>
     <string name="plus_diag_failed">Error al subir: %1$s</string>
+    <string name="plus_nav_vela_title">Vela en el HUD</string>
+    <string name="plus_nav_vela_desc">Muestra los giros de Vela en el parabrisas. Pon Vela en inglés.</string>
+    <string name="plus_nav_record_title">Grabar muestras de navegación</string>
+    <string name="plus_nav_record_desc">Para añadir Google Maps. Guarda en este coche, durante 30 minutos como máximo, sus notificaciones de navegación y las de Vela, con los nombres de las calles. No se envía nada.</string>
+    <string name="plus_nav_samples">Muestras guardadas: %1$d</string>
+    <string name="plus_nav_samples_delete">Borrar muestras</string>
 </resources>

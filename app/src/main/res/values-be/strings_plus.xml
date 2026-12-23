@@ -43,4 +43,10 @@
     <string name="plus_diag_no_dump">У «Загрузках» няма запісу логаў — спачатку пачніце і спыніце запіс.</string>
     <string name="plus_diag_no_header">У гэтым файле няма дыягнастычнага загалоўка.</string>
     <string name="plus_diag_failed">Не адпраўлена: %1$s</string>
+    <string name="plus_nav_vela_title">Vela на праекцыі</string>
+    <string name="plus_nav_vela_desc">Паказвае павароты Vela на лабавым шкле. Мова Vela павінна быць англійскай.</string>
+    <string name="plus_nav_record_title">Запісваць узоры навігацыі</string>
+    <string name="plus_nav_record_desc">Патрэбна, каб дадаць Google Maps. Да 30 хвілін захоўвае на гэтай машыне навігацыйныя апавяшчэнні Google Maps і Vela, уключаючы назвы вуліц. Нікуды не адпраўляецца.</string>
+    <string name="plus_nav_samples">Захавана ўзораў: %1$d</string>
+    <string name="plus_nav_samples_delete">Выдаліць узоры</string>
 </resources>
