@@ -329,6 +329,28 @@ class UploadStoreTest {
         assertEquals(snapId, mapping("battery_snapshots", snap)!!.first)
     }
 
+    @Test fun `upstream's daily battery rows are never sent and never count as backlog`() = runBlocking {
+        store.ensureInstalled()
+        val daily = db.batterySnapshotDao().insert(
+            com.bydmate.app.data.local.entity.BatterySnapshotEntity(timestamp = 1L, socStart = 60, socEnd = 60, kwhCharged = 0.0)
+        )
+        assertNull("a daily row alone makes no batch", build())
+        db.dailyBatterySnapshotDao().updateDaily(daily, voltage12v = 12.4, sohPercent = 99.0, odometerKm = 10.0, extTemp = 5)
+        assertNull("nor does its in-place update", build())
+        assertEquals(0, store.backlog())
+
+        val charge = db.chargeDao().insert(ChargeEntity(startTs = 1L))
+        db.batterySnapshotDao().insert(
+            com.bydmate.app.data.local.entity.BatterySnapshotEntity(
+                timestamp = 2L, socStart = 20, socEnd = 80, kwhCharged = 40.0, chargeId = charge,
+            )
+        )
+        assertEquals("the charge and its snapshot", 2, store.backlog())
+        val sent = body(build()!!).getJSONObject("tables").getJSONArray("battery_snapshots")
+        assertEquals(1, sent.length())
+        assertEquals(40.0, sent.getJSONObject(0).getDouble("kwh_charged"), 0.0)
+    }
+
     @Test fun `a partial restore never deletes anything on the server`() = runBlocking {
         store.ensureInstalled()
         val kept = db.tripDao().insert(TripEntity(startTs = 1L))

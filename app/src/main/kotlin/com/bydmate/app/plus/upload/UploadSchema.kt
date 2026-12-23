@@ -72,6 +72,17 @@ internal object UploadSchema {
         else -> UUID4
     }
 
+    /**
+     * Upstream 5.1 also keeps one row per day in battery_snapshots (12 V and SoH, no charge behind
+     * it: the same predicate as DailyBatterySnapshotDao) and updates it in place. The server stores
+     * a snapshot once and reads the newest one for SoH and cell spread, so a half-filled daily row
+     * would freeze there and blank both. An " AND ..." clause over the [ROWS] columns, or "".
+     */
+    fun notUploaded(table: String, columns: Collection<String>, ref: String = ""): String =
+        if (table == "battery_snapshots" && columns.containsAll(listOf("id", "charge_id", "kwh_charged"))) {
+            " AND ${ref}room_id NOT IN (SELECT id FROM battery_snapshots WHERE charge_id IS NULL AND kwh_charged = 0)"
+        } else ""
+
     /** A table can be tracked only while it keeps its integer `id` key. */
     fun trackable(columns: Collection<String>): Boolean = "id" in columns
 
