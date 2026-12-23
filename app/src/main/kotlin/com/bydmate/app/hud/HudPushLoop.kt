@@ -41,6 +41,8 @@ class HudPushLoop(
     // The road last classified and its script class (#269); null = nothing yet this guidance session.
     private var classifiedRoad: String? = null
     private var roadScript: String? = null
+    /** The glass was cleared for a navigator with no turn to show (BYDMate+). */
+    private var blanked = false
 
     /** §5 diagnostics, read by the settings dump via HudController.diag(). */
     @Volatile var framesSent: Long = 0L; private set
@@ -77,8 +79,14 @@ class HudPushLoop(
             journalledGaode = NO_MANEUVER
             classifiedRoad = null
             roadScript = null
+            blanked = false
             return false
         }
+        if (s.blank) {
+            sendBlankOnce()
+            return true
+        }
+        blanked = false
         val signPng = if (speedSignEnabled() && s.speedLimit > 0) HudSpeedSign.render(s.speedLimit) else null
         // Camera takeover (donor LoopRunner): while a camera alert is active the icon
         // slot (f8) shows the camera, f9 counts down to the camera, and the reference
@@ -115,6 +123,17 @@ class HudPushLoop(
         }
         journalManeuver(s, cameraActive)
         return true
+    }
+
+    /** The route is on but there is nothing to draw: a frame would show the 11 m floor of an
+     *  unknown distance, so the glass is cleared once and stays silent until the next turn. */
+    private fun sendBlankOnce() {
+        if (blanked) return
+        blanked = true
+        sink.fireEvent(HudSomeIpBridge.TOPIC_NAVI, HudProtobufBuilder.buildClearFrame(counter++))
+        amap?.onSnapshot(null)
+        journalledGaode = NO_MANEUVER
+        Log.i(TAG, "no turn to show, clear frame sent")
     }
 
     /** Records what both channels carried, but only when the maneuver code or the
