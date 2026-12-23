@@ -17,23 +17,13 @@ class GlyphMatcherTest {
     private fun recognise(pixels: IntArray, w: Int, h: Int): Glyph? =
         GlyphMatcher.mask(pixels, w, h)?.let { GlyphMatcher.match(it, VelaGlyphs.REFS) }
 
-    /** A tile whose cells are blended towards white by a reference's own coverage. */
-    private fun tile(ref: GlyphMask, size: Int, tile: Int): IntArray = IntArray(size * size) { i ->
-        val cover = ref.cells[i / size * GlyphMatcher.GRID / size * GlyphMatcher.GRID + i % size * GlyphMatcher.GRID / size]
-        fun channel(shift: Int): Int {
-            val t = tile shr shift and 0xFF
-            return (t + (255 - t) * cover / 15) shl shift
-        }
-        0xFF000000.toInt() or channel(16) or channel(8) or channel(0)
-    }
-
     @Test fun `all eleven glyphs have a reference`() =
         assertEquals(Glyph.entries.toSet(), VelaGlyphs.REFS.keys)
 
     @Test fun `every reference is recognised at any size and tile colour`() {
         for ((glyph, ref) in VelaGlyphs.REFS) for (size in listOf(64, 96, 101, 150, 192))
             for (colour in listOf(teal, 0xFF3F51B5.toInt(), 0xFF000000.toInt()))
-                assertEquals("$glyph $size", glyph, recognise(tile(ref, size, colour), size, size))
+                assertEquals("$glyph $size", glyph, recognise(tilePixels(ref, size, colour), size, size))
     }
 
     @Test fun `a plain tile has no glyph`() =

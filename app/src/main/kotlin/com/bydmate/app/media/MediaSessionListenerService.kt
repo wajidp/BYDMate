@@ -13,6 +13,7 @@ import com.bydmate.app.diagnostics.TraceArea
 import com.bydmate.app.navdata.NavGuidanceHub
 import com.bydmate.app.navdata.NavPackages
 import com.bydmate.app.navdata.UnknownManeuverGate
+import com.bydmate.app.plus.nav.NavigatorFeed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,7 +24,8 @@ import java.util.concurrent.ConcurrentHashMap
  *  (2) it mirrors the Yandex Navigator/Maps ongoing notification into NaviRouteHolder
  *  (raw text for the get_route_info voice tool) and into NavGuidanceHub through the rich
  *  RemoteViews parser (donor port: cameras, maneuver PNGs, minimized-window guidance).
- *  No other package's notifications are read or stored. Listener access is self-granted
+ *  BYDMate+ also hands the packages [NavigatorFeed] handles to it. No other package's
+ *  notifications are read or stored. Listener access is self-granted
  *  through the helper daemon (see MediaSessionGrant). */
 @Suppress("TooManyFunctions") // framework callbacks plus the pure parsing helpers they share
 class MediaSessionListenerService : NotificationListenerService() {
@@ -64,6 +66,8 @@ class MediaSessionListenerService : NotificationListenerService() {
     }
 
     internal var lane: NaviNotificationLane? = null
+    /** BYDMate+: navigators other than Yandex. */
+    internal var feed: NavigatorFeed? = null
 
     /** Where the unknown-maneuver lines go; logcat in production, a collector in tests. */
     internal var unknownManeuverSink: (String) -> Unit = { Log.i(TAG, it) }
@@ -80,6 +84,7 @@ class MediaSessionListenerService : NotificationListenerService() {
     override fun onCreate() {
         super.onCreate()
         lane = NaviNotificationLane()
+        feed = NavigatorFeed(this)
     }
 
     // Bound and live, or let go by the framework: without these a HUD with no notification
@@ -102,6 +107,8 @@ class MediaSessionListenerService : NotificationListenerService() {
         isConnected = false
         lane?.shutdown()
         lane = null
+        feed?.shutdown()
+        feed = null
         super.onDestroy()
     }
 
@@ -112,6 +119,7 @@ class MediaSessionListenerService : NotificationListenerService() {
     // views (waits up to 3 s) - it runs on the lane thread, never here.
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         runCatching {
+            feed?.takeIf { it.handles(sbn.packageName) }?.let { return it.onPosted(sbn) }
             if (sbn.packageName !in NavPackages.GUIDANCE_SOURCES) return
             val notification = sbn.notification
             val pkg = sbn.packageName
@@ -138,6 +146,7 @@ class MediaSessionListenerService : NotificationListenerService() {
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
         if (sbn == null) return
         runCatching {
+            feed?.takeIf { it.handles(sbn.packageName) }?.let { return it.onRemoved(sbn) }
             if (sbn.packageName !in NavPackages.GUIDANCE_SOURCES) return
             // Donor removal semantics: never deactivate immediately - Navigator
             // flickers its notification on refresh. The debounced grace check runs
