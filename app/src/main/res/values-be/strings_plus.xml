@@ -45,8 +45,12 @@
     <string name="plus_diag_failed">Не адпраўлена: %1$s</string>
     <string name="plus_nav_vela_title">Vela на праекцыі</string>
     <string name="plus_nav_vela_desc">Паказвае павароты Vela на лабавым шкле. Мова Vela павінна быць англійскай.</string>
+    <string name="plus_nav_google_title">Google Maps на праекцыі</string>
+    <string name="plus_nav_google_desc">Паказвае павароты Google Maps на лабавым шкле. Мова Google Maps павінна быць англійскай.</string>
+    <string name="plus_nav_turn_on_title">Павароты на прыборцы (проба)</string>
+    <string name="plus_nav_turn_on_desc">Калі картка навігацыі на прыборцы пустая: у пачатку маршруту адпраўляе каманду BYD turnOnNavi. Працуе са спосабамі 2 і 3. Першы раз уключайце на стаянцы.</string>
     <string name="plus_nav_record_title">Запісваць узоры навігацыі</string>
-    <string name="plus_nav_record_desc">Патрэбна, каб дадаць Google Maps. Да 30 хвілін захоўвае на гэтай машыне навігацыйныя апавяшчэнні Google Maps і Vela, уключаючы назвы вуліц. Нікуды не адпраўляецца.</string>
+    <string name="plus_nav_record_desc">Да 30 хвілін захоўвае на гэтай машыне навігацыйныя апавяшчэнні Google Maps і Vela, уключаючы назвы вуліц, каб выправіць распазнаванне. Нікуды не адпраўляецца.</string>
     <string name="plus_nav_samples">Захавана ўзораў: %1$d</string>
     <string name="plus_nav_samples_delete">Выдаліць узоры</string>
 </resources>

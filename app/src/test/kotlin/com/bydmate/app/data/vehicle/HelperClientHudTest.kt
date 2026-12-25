@@ -92,8 +92,9 @@ class HelperClientHudTest {
         assertEquals(HelperBinderProtocol.TX_HUD_SDK, seenCode)
         client.hudSdk(HudSdkCall.PathName("Main St"))
         client.hudSdk(HudSdkCall.RestRoute(1, 5, 4_294_967_294L))
+        client.hudSdk(HudSdkCall.TurnOnNavi) // BYDMate+
         assertEquals(
-            listOf("sendSimpleGuidanceInfo(2,300)", "sendNextPathName(Main St)", "sendRestRouteInfo(1,5,4294967294)"),
+            listOf("sendSimpleGuidanceInfo(2,300)", "sendNextPathName(Main St)", "sendRestRouteInfo(1,5,4294967294)", "turnOnNavi()"),
             seen,
         )
     }

@@ -45,8 +45,12 @@
     <string name="plus_diag_failed">Upload failed: %1$s</string>
     <string name="plus_nav_vela_title">Vela on the HUD</string>
     <string name="plus_nav_vela_desc">Shows Vela\'s turns on the windshield. Set Vela\'s language to English.</string>
+    <string name="plus_nav_google_title">Google Maps on the HUD</string>
+    <string name="plus_nav_google_desc">Shows Google Maps\' turns on the windshield. Set Google Maps\' language to English.</string>
+    <string name="plus_nav_turn_on_title">Turns in the instrument cluster (trial)</string>
+    <string name="plus_nav_turn_on_desc">If the cluster\'s navigation card stays empty: sends BYD\'s turnOnNavi command when a route starts. Works with methods 2 and 3. Try it parked first.</string>
     <string name="plus_nav_record_title">Record navigation samples</string>
-    <string name="plus_nav_record_desc">For adding Google Maps. Saves its and Vela\'s navigation notifications on this car for up to 30 minutes, including street names. Nothing is uploaded.</string>
+    <string name="plus_nav_record_desc">Saves Google Maps\' and Vela\'s navigation notifications on this car for up to 30 minutes, including street names, to help fix wrong or missing turns. Nothing is uploaded.</string>
     <string name="plus_nav_samples">Saved samples: %1$d</string>
     <string name="plus_nav_samples_delete">Delete samples</string>
 </resources>

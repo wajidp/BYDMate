@@ -45,8 +45,12 @@
     <string name="plus_diag_failed">Error al subir: %1$s</string>
     <string name="plus_nav_vela_title">Vela en el HUD</string>
     <string name="plus_nav_vela_desc">Muestra los giros de Vela en el parabrisas. Pon Vela en inglés.</string>
+    <string name="plus_nav_google_title">Google Maps en el HUD</string>
+    <string name="plus_nav_google_desc">Muestra los giros de Google Maps en el parabrisas. Pon Google Maps en inglés.</string>
+    <string name="plus_nav_turn_on_title">Giros en el cuadro (prueba)</string>
+    <string name="plus_nav_turn_on_desc">Si la tarjeta de navegación del cuadro sigue vacía: envía la orden turnOnNavi de BYD al empezar una ruta. Funciona con los métodos 2 y 3. Pruébalo primero con el coche parado.</string>
     <string name="plus_nav_record_title">Grabar muestras de navegación</string>
-    <string name="plus_nav_record_desc">Para añadir Google Maps. Guarda en este coche, durante 30 minutos como máximo, sus notificaciones de navegación y las de Vela, con los nombres de las calles. No se envía nada.</string>
+    <string name="plus_nav_record_desc">Guarda en este coche, durante 30 minutos como máximo, las notificaciones de navegación de Google Maps y Vela, con los nombres de las calles, para corregir giros erróneos o ausentes. No se envía nada.</string>
     <string name="plus_nav_samples">Muestras guardadas: %1$d</string>
     <string name="plus_nav_samples_delete">Borrar muestras</string>
 </resources>

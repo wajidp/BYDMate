@@ -79,6 +79,7 @@ private const val HUD_NAVI_TAG = "HudArming"
 internal class HudSdkInvocation(val method: String, val types: Array<Class<*>>, val args: Array<Any>) {
     companion object {
         private val INT = Int::class.javaPrimitiveType!!
+        fun turnOnNavi() = HudSdkInvocation("turnOnNavi", emptyArray(), emptyArray()) // BYDMate+
         fun guidance(icon: Int, distance: Int) = HudSdkInvocation("sendSimpleGuidanceInfo", arrayOf(INT, INT), arrayOf(icon, distance))
         fun pathName(name: String) = HudSdkInvocation("sendNextPathName", arrayOf(String::class.java), arrayOf(name))
         fun restRoute(hours: Int, minutes: Int, mileage: Long) = HudSdkInvocation(
@@ -92,6 +93,7 @@ internal fun readHudSdkInvocation(data: Parcel): HudSdkInvocation? = when (data.
     HelperBinderProtocol.HUD_SDK_GUIDANCE -> HudSdkInvocation.guidance(data.readInt(), data.readInt())
     HelperBinderProtocol.HUD_SDK_PATH_NAME -> HudSdkInvocation.pathName(data.readString().orEmpty())
     HelperBinderProtocol.HUD_SDK_REST_ROUTE -> HudSdkInvocation.restRoute(data.readInt(), data.readInt(), data.readLong())
+    HelperBinderProtocol.HUD_SDK_TURN_ON_NAVI -> HudSdkInvocation.turnOnNavi() // BYDMate+
     else -> null
 }
 

@@ -45,8 +45,12 @@
     <string name="plus_diag_failed">上传失败：%1$s</string>
     <string name="plus_nav_vela_title">在抬头显示上显示 Vela</string>
     <string name="plus_nav_vela_desc">在挡风玻璃上显示 Vela 的转向提示。请将 Vela 的语言设为英语。</string>
+    <string name="plus_nav_google_title">在抬头显示上显示 Google 地图</string>
+    <string name="plus_nav_google_desc">在挡风玻璃上显示 Google 地图的转向提示。请将 Google 地图的语言设为英语。</string>
+    <string name="plus_nav_turn_on_title">仪表盘转向提示（试用）</string>
+    <string name="plus_nav_turn_on_desc">如果仪表盘的导航卡片为空：路线开始时发送比亚迪的 turnOnNavi 命令。适用于方式 2 和 3。请先在停车时试用。</string>
     <string name="plus_nav_record_title">录制导航样本</string>
-    <string name="plus_nav_record_desc">用于添加 Google 地图支持。最多 30 分钟内，将 Google 地图和 Vela 的导航通知（包括街道名称）保存在本车上，不会上传。</string>
+    <string name="plus_nav_record_desc">最多 30 分钟内，将 Google 地图和 Vela 的导航通知（包括街道名称）保存在本车上，用于修正错误或缺失的转向，不会上传。</string>
     <string name="plus_nav_samples">已保存样本：%1$d</string>
     <string name="plus_nav_samples_delete">删除样本</string>
 </resources>

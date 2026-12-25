@@ -131,6 +131,9 @@ class HudArming(
      *  ([HudWayChannels.reopen]). */
     internal var afterArm: () -> Unit = {}
 
+    /** BYDMate+: after a route's arm and its every re-check, whatever the car answered. */
+    internal var onHeld: suspend () -> Unit = {}
+
     /** From the cleanup before a disarm ([beforeDisarm]) until the next arm: channels a way change
      *  starts meanwhile wait for that arm too. */
     @Volatile var closing: Boolean = false
@@ -324,8 +327,8 @@ class HudArming(
     /** One loop step; true when it armed or re-checked, which restarts the check clock. Not
      *  [owned] = the HUD check paused the product arming, which reads as no guidance. */
     private suspend fun tick(guided: Boolean, checkDue: Boolean, owned: Boolean): Boolean = when {
-        guided && !armed -> { val r = arm(); onArm(r, readGate()); true }
-        guided && checkDue -> { onRecheck(recheck()); true }
+        guided && !armed -> { val r = arm(); onArm(r, readGate()); onHeld() /* BYDMate+ */; true }
+        guided && checkDue -> { onRecheck(recheck()); onHeld() /* BYDMate+ */; true }
         !guided && armed -> {
             runBeforeDisarm()
             val r = disarm()

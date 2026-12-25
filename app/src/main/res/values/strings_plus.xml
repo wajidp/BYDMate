@@ -45,8 +45,12 @@
     <string name="plus_diag_failed">Не отправлено: %1$s</string>
     <string name="plus_nav_vela_title">Vela на проекции</string>
     <string name="plus_nav_vela_desc">Показывает повороты Vela на лобовом стекле. Язык Vela должен быть английским.</string>
+    <string name="plus_nav_google_title">Google Maps на проекции</string>
+    <string name="plus_nav_google_desc">Показывает повороты Google Maps на лобовом стекле. Язык Google Maps должен быть английским.</string>
+    <string name="plus_nav_turn_on_title">Повороты на приборке (проба)</string>
+    <string name="plus_nav_turn_on_desc">Если карточка навигации на приборке пустая: в начале маршрута отправляет команду BYD turnOnNavi. Работает со способами 2 и 3. Первый раз включайте на стоянке.</string>
     <string name="plus_nav_record_title">Записывать образцы навигации</string>
-    <string name="plus_nav_record_desc">Нужно, чтобы добавить Google Maps. До 30 минут сохраняет на этой машине навигационные уведомления Google Maps и Vela, включая названия улиц. Никуда не отправляется.</string>
+    <string name="plus_nav_record_desc">До 30 минут сохраняет на этой машине навигационные уведомления Google Maps и Vela, включая названия улиц: по ним можно исправить распознавание. Никуда не отправляется.</string>
     <string name="plus_nav_samples">Сохранено образцов: %1$d</string>
     <string name="plus_nav_samples_delete">Удалить образцы</string>
 </resources>

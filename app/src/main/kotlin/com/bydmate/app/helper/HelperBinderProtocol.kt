@@ -867,6 +867,7 @@ object HelperBinderProtocol {
     const val HUD_SDK_GUIDANCE = 1
     const val HUD_SDK_PATH_NAME = 2
     const val HUD_SDK_REST_ROUTE = 3
+    const val HUD_SDK_TURN_ON_NAVI = 101 // BYDMate+: turnOnNavi(); far from upstream's next numbers
 
     /** TX_HUD_NAVI_STATUS: the status that asks only whether the SDK method exists. */
     const val HUD_NAVI_PROBE = -1

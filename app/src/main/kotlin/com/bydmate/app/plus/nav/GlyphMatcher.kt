@@ -64,7 +64,7 @@ object GlyphMatcher {
     private fun overlap(at: Int, size: Int, cell: Int): Double =
         min((at + 1).toDouble() * GRID / size, cell + 1.0) - max(at.toDouble() * GRID / size, cell.toDouble())
 
-    private fun score(a: GlyphMask, b: GlyphMask): Double {
+    internal fun score(a: GlyphMask, b: GlyphMask): Double {
         val shared = a.cells.indices.sumOf { min(a.cells[it], b.cells[it]) }
         val all = a.cells.indices.sumOf { max(a.cells[it], b.cells[it]) }
         return if (all == 0) 0.0 else shared.toDouble() / all

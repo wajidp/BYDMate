@@ -21,6 +21,16 @@ class HudSdkDaemonTest {
         }
     }
 
+    /** BYDMate+: turnOnNavi() takes nothing and may return nothing. */
+    class NaviInstrument { var on = 0; fun turnOnNavi() { on++ } }
+
+    @Test fun `turnOnNavi is called once, or absent`() {
+        val device = NaviInstrument()
+        assertEquals(HelperBinderProtocol.HUD_NAVI_CALLED to 0, hudSdkOutcome(HudSdkInvocation.turnOnNavi()) { device })
+        assertEquals(1, device.on)
+        assertEquals(HelperBinderProtocol.HUD_NAVI_ABSENT to 0, hudSdkOutcome(HudSdkInvocation.turnOnNavi()) { OldInstrument() })
+    }
+
     class OldInstrument
 
     private val guidance = HudSdkInvocation.guidance(2, 300)

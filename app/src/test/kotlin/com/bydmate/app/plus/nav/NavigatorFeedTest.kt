@@ -17,8 +17,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -43,7 +45,23 @@ class NavigatorFeedTest {
     private val samples = File(context.cacheDir, "samples")
     private val recorder = NavSampleRecorder(samples) { now }
     private val recordExec = FakeExecutor()
-    private val feed = NavigatorFeed(context, exec, recorder, recordExec) { now }
+    /** Stands in for the Maps app's own pictures: a bar on the left or on the right. */
+    private var pictureReads = 0
+    private val maneuvers = GoogleManeuvers { pkg ->
+        pictureReads++
+        GoogleManeuvers.Loaded(1) {
+            listOf(1 to bar(0), 2 to bar(1))
+                .map { (code, b) -> GoogleManeuvers.Reference("$code", GoogleManeuvers.shape(pixels(b), b.width, b.height)!!, code) }
+        }.takeIf { pkg == REVANCED }
+    }
+    private val feed = NavigatorFeed(context, exec, recorder, recordExec, maneuvers) { now }
+
+    private fun pixels(b: Bitmap) = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
+
+    /** An L that opens to one side. */
+    private fun bar(side: Int): Bitmap = Bitmap.createBitmap(
+        IntArray(64 * 64) { i -> val x = i % 64; if (i / 64 < 12 || (if (side == 0) x < 12 else x >= 52)) -1 else 0 },
+        64, 64, Bitmap.Config.ARGB_8888)
 
     @Before fun reset() {
         NavGuidanceHub.reset()
@@ -158,17 +176,119 @@ class NavigatorFeedTest {
         assertFalse(hub().active)
     }
 
-    @Test fun `Google Maps is only recorded, and only while the recorder runs`() {
-        val maps = "com.google.android.apps.maps"
-        assertFalse(feed.handles(maps))
-        recorder.start()
-        assertTrue(feed.handles(maps))
-        feed.onPosted(sbn(notification(rightTurn, glyph = Glyph.RIGHT).apply { flags = Notification.FLAG_ONGOING_EVENT }, pkg = maps))
-        feed.onRemoved(sbn(notification(rightTurn), pkg = maps))
+    private fun maps(
+        title: String?, text: String? = null, category: String? = Notification.CATEGORY_NAVIGATION, id: Int = 1, ongoing: Boolean = true,
+    ) = sbn(
+        Notification.Builder(context, "maps").setContentTitle(title).setContentText(text)
+            .setSubText("12 min · 3.4 km · 12:45 ETA").setCategory(category).setOngoing(ongoing).build(),
+        id = id, pkg = NavigatorFeed.GOOGLE_MAPS,
+    )
+
+    @Test fun `a Google Maps drive reaches the hub`() {
+        assertTrue(feed.handles("com.google.android.apps.maps"))
+        feed.onPosted(maps("300 m - Turn right onto Main St"))
+        val s = hub()
+        assertEquals(NavGuidanceHub.Owner.GOOGLE_MAPS, s.owner)
+        assertEquals(listOf(2, 300, 720, 3400), listOf(s.maneuverGaode, s.distanceMeters, s.etaSeconds, s.totalDistMeters))
+        assertEquals("Main St", s.road)
+        feed.onPosted(maps("You have arrived"))
         assertFalse(hub().active)
-        assertTrue(exec.delayed.isEmpty())
+    }
+
+    @Test fun `ReVanced Maps gives the street in words and the turn in the picture`() {
+        assertTrue(feed.handles(REVANCED))
+        val drawn = Notification.Builder.recoverBuilder(context, maps("300 m", "Main St").notification).setLargeIcon(Icon.createWithBitmap(bar(1))).build()
+        feed.onPosted(sbn(drawn, id = 1, pkg = REVANCED))
+        val s = hub()
+        assertEquals(NavGuidanceHub.Owner.GOOGLE_MAPS, s.owner)
+        assertEquals(listOf(2, 300, "Main St"), listOf(s.maneuverGaode, s.distanceMeters, s.road))
+        recorder.start()
+        feed.onPosted(sbn(drawn, id = 1, pkg = REVANCED))
         assertEquals(1, recorder.count())
-        assertTrue(samples.list()!!.any { it.endsWith("-large.png") })
+    }
+
+    @Test fun `an unknown picture takes the arrow off continue, and none is read while switched off`() {
+        fun post(words: String, icon: Bitmap) = sbn(
+            Notification.Builder.recoverBuilder(context, maps("300 m", words).notification)
+                .setLargeIcon(Icon.createWithBitmap(icon)).build(), id = 1, pkg = REVANCED)
+        val square = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).apply { eraseColor(-1); setPixel(0, 0, 0) }
+        feed.onPosted(post("Continue onto Main St", square))
+        assertEquals(0 to 300, hub().maneuverGaode to hub().distanceMeters)
+        feed.onPosted(post("Turn right onto Main St", square))
+        assertEquals(2, hub().maneuverGaode)
+        prefs.edit().putBoolean(NavigatorFeed.KEY_GOOGLE, false).commit()
+        val read = pictureReads
+        feed.onPosted(post("Main St", bar(1)))
+        assertEquals(read, pictureReads)
+    }
+
+    @Test fun `Google Maps without the navigation category needs a distance, other notes are left alone`() {
+        feed.onPosted(maps("Downloading offline maps", category = null))
+        feed.onPosted(maps("300 m - Turn right", ongoing = false))
+        assertFalse(hub().active)
+        feed.onPosted(maps("300 m - Turn right", category = null))
+        assertTrue(hub().active)
+        feed.onPosted(maps("Sharing location", category = null, id = 9))
+        assertEquals(2, hub().maneuverGaode)
+    }
+
+    @Test fun `an unreadable Google Maps post takes the old turn down but starts no route`() {
+        feed.onPosted(maps("Google Maps"))
+        assertFalse(hub().active)
+        feed.onPosted(maps("300 m - Turn right"))
+        feed.onPosted(maps("Google Maps"))
+        assertTrue(hub().active && hub().blank)
+        assertEquals(0, hub().maneuverGaode)
+    }
+
+    @Test fun `Google Maps' old id going away does not end the route, its last one does`() {
+        feed.onPosted(maps("300 m - Turn right", id = 1))
+        feed.onPosted(maps("200 m - Turn right", id = 2))
+        feed.onRemoved(maps("300 m - Turn right", id = 1))
+        assertTrue(exec.delayed.isEmpty())
+        feed.onRemoved(maps("200 m - Turn right", id = 2))
+        exec.delayed.single().second.run()
+        assertFalse(hub().active)
+    }
+
+    @Test fun `an unreadable companion of Google Maps' notification changes nothing`() {
+        feed.onPosted(maps("300 m - Turn right", id = 1))
+        feed.onPosted(maps(null, id = 2))
+        assertEquals(2, hub().maneuverGaode)
+        feed.onRemoved(maps("300 m - Turn right", id = 1))
+        exec.delayed.single().second.run()
+        assertFalse(hub().active)
+    }
+
+    @Test fun `Google Maps' notification that stops being ongoing ends the route unless it still guides`() {
+        feed.onPosted(maps("300 m - Turn right"))
+        feed.onPosted(maps("200 m - Turn right", ongoing = false))
+        assertEquals(200, hub().distanceMeters)
+        feed.onPosted(maps("Home", ongoing = false))
+        assertFalse(hub().active)
+    }
+
+    @Test fun `Google Maps switched off shows nothing and leaves Vela's route alone`() {
+        prefs.edit().putBoolean(NavigatorFeed.KEY_GOOGLE, false).commit()
+        feed.onPosted(sbn(notification(rightTurn)))
+        feed.onPosted(maps("100 m - Turn left"))
+        assertEquals(NavGuidanceHub.Owner.VELA, hub().owner)
+        assertEquals(2, hub().maneuverGaode)
+    }
+
+    @Test fun `two navigators at once, the first keeps the guidance`() {
+        feed.onPosted(sbn(notification(rightTurn)))
+        feed.onPosted(maps("100 m - Turn left"))
+        feed.onRemoved(maps("100 m - Turn left"))
+        exec.delayed.single().second.run()
+        assertTrue(hub().active)
+        assertEquals(NavGuidanceHub.Owner.VELA, hub().owner)
+    }
+
+    @Test fun `Google Maps is recorded while the recorder runs`() {
+        recorder.start()
+        feed.onPosted(maps("300 m - Turn right"))
+        assertEquals(1, recorder.count())
     }
 
     @Test fun `a picture inside a custom view is recorded`() {
@@ -217,7 +337,22 @@ class NavigatorFeedTest {
         service.onNotificationPosted(sbn(notification("x"), pkg = "ru.yandex.yandexnavi"))
         assertEquals(1, exec.executed)
         assertEquals(1, lane.executed)
+        service.onNotificationPosted(maps("300 m - Turn right"))
+        assertEquals(2, exec.executed)
+        assertEquals(1, lane.executed)
         service.onNotificationRemoved(sbn(notification(rightTurn)))
         assertEquals(1, exec.delayed.size)
+    }
+
+    @Test fun `a route already on when the listener is bound is picked up`() {
+        val service = Robolectric.buildService(MediaSessionListenerService::class.java).create().get()
+        service.feed = feed
+        shadowOf(service).addActiveNotification(maps("300 m - Turn right"))
+        service.onListenerConnected()
+        assertEquals(2, hub().maneuverGaode)
+    }
+
+    private companion object {
+        const val REVANCED = "app.revanced.android.apps.maps"
     }
 }

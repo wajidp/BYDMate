@@ -74,6 +74,7 @@ class HudWayChannelsTest {
                 is HudSdkCall.Guidance -> "sdk guidance ${call.turnKind}/${call.distanceM}"
                 is HudSdkCall.PathName -> "sdk road ${call.name}"
                 is HudSdkCall.RestRoute -> "sdk rest ${call.hours}/${call.minutes}/${call.mileageM}"
+                HudSdkCall.TurnOnNavi -> "sdk turnOnNavi" // BYDMate+
             }
             sdkReply(call)
         }

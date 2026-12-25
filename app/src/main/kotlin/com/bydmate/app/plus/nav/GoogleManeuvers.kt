@@ -1,0 +1,188 @@
+package com.bydmate.app.plus.nav
+
+import android.content.Context
+import android.content.res.Resources
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import com.bydmate.app.navdata.NavManeuverCodes
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
+
+/** Tells Google Maps' turn picture by comparing it with the pictures inside the Maps app installed
+ *  on this car. None of them ships with us. 25.16 draws its notification from small SVG files
+ *  (raw/ic_turn_right), mirrored for the left; the maneuver_* drawables beside them are its newer set. */
+class GoogleManeuvers(private val load: (pkg: String) -> Loaded?) {
+
+    /** [version] changes when Maps is updated. */
+    class Loaded(val version: Long, val references: () -> List<Reference>)
+
+    class Reference(val name: String, val shape: GlyphMask, val code: Int)
+
+    private class Refs(val pkg: String, val version: Long, val shapes: List<Reference>)
+
+    private var refs: Refs? = null
+
+    /** The hub's maneuver code; null when the picture is not clearly one of Maps' own, 0 when it is
+     *  one the glass has no arrow for. Slow the first time: never on a binder thread. */
+    fun code(pkg: String, picture: Bitmap): Int? {
+        val pixels = IntArray(picture.width * picture.height)
+        picture.getPixels(pixels, 0, picture.width, 0, 0, picture.width, picture.height)
+        val mask = shape(pixels, picture.width, picture.height) ?: return null
+        refs?.takeIf { it.pkg == pkg }?.let { held -> match(mask, held.shapes)?.let { return it } }
+        // Not recognised: Maps may have been updated since its pictures were read.
+        val loaded = load(pkg) ?: return null
+        if (refs?.let { it.pkg == pkg && it.version == loaded.version } == true) return null
+        val fresh = loaded.references()
+        refs = Refs(pkg, loaded.version, fresh)
+        return match(mask, fresh)
+    }
+
+    companion object {
+        const val GRID = 24
+        private const val SAMPLES = 6
+        private const val RENDER_PX = 192
+        private const val MIN_ALPHA = 24
+        private const val MAX_SVG_BYTES = 16 * 1024
+        /** In 25.16 a turn reaches 0.9 with its own picture and 0.51 at most with another turn's. */
+        private const val MIN_SCORE = 0.70
+        /** How far a picture meaning another turn must stay behind. */
+        private const val MIN_LEAD = 0.15
+
+        /** A picture's code as it is and mirrored. */
+        private val RAW: Map<String, Pair<Int, Int>> = mapOf(
+            "ic_straight" to (NavManeuverCodes.GAODE_STRAIGHT to NavManeuverCodes.GAODE_STRAIGHT),
+            "ic_depart" to (NavManeuverCodes.GAODE_STRAIGHT to NavManeuverCodes.GAODE_STRAIGHT),
+            "ic_place" to (NavManeuverCodes.GAODE_ARRIVE to NavManeuverCodes.GAODE_ARRIVE),
+            "ic_arrive_right" to (NavManeuverCodes.GAODE_ARRIVE to NavManeuverCodes.GAODE_ARRIVE),
+            "ic_turn_right" to (NavManeuverCodes.GAODE_RIGHT to NavManeuverCodes.GAODE_LEFT),
+            "ic_turn_slight_right" to (NavManeuverCodes.GAODE_SLIGHT_RIGHT to NavManeuverCodes.GAODE_SLIGHT_LEFT),
+            "ic_turn_sharp_right" to (NavManeuverCodes.GAODE_HARD_RIGHT to NavManeuverCodes.GAODE_HARD_LEFT),
+            // A way off the road and a fork.
+            "ic_merge_right" to (NavManeuverCodes.GAODE_SLIGHT_RIGHT to NavManeuverCodes.GAODE_SLIGHT_LEFT),
+            "ic_merge_slight_right" to (NavManeuverCodes.GAODE_SLIGHT_RIGHT to NavManeuverCodes.GAODE_SLIGHT_LEFT),
+            "ic_u_turn" to (NavManeuverCodes.GAODE_UTURN to NavManeuverCodes.GAODE_UTURN_RIGHT),
+            // No side in the picture; a roundabout's exit number is not in it either.
+            "ic_merge" to (0 to 0),
+            "ic_roundabout_exit" to (0 to 0),
+        ) + listOf("", "_straight", "_u_turn", "_left", "_right", "_slight_left", "_slight_right", "_sharp_left", "_sharp_right")
+            .associate { "ic_roundabout$it" to (NavManeuverCodes.GAODE_ROUNDABOUT_ENTER to NavManeuverCodes.GAODE_ROUNDABOUT_ENTER) }
+
+        private val DRAWN: Map<String, Int> = drawn()
+
+        /** The maneuver_* drawables. */
+        private fun drawn(): Map<String, Int> {
+            val names = HashMap<String, Int>()
+            for (name in listOf("straight", "depart", "name_change")) names[name] = NavManeuverCodes.GAODE_STRAIGHT
+            for (name in listOf("merge", "merge_left", "merge_right", "roundabout_exit_cw", "roundabout_exit_ccw")) names[name] = 0
+            for (end in listOf("", "_left", "_right", "_straight")) names["destination$end"] = NavManeuverCodes.GAODE_ARRIVE
+            for (way in listOf("cw", "ccw")) for (end in listOf(
+                "", "_straight", "_u_turn", "_normal_left", "_normal_right", "_slight_left", "_slight_right", "_sharp_left", "_sharp_right",
+            )) names["roundabout_enter_and_exit_$way$end"] = NavManeuverCodes.GAODE_ROUNDABOUT_ENTER
+            for (way in listOf("cw", "ccw")) names["roundabout_enter_$way"] = NavManeuverCodes.GAODE_ROUNDABOUT_ENTER
+            for ((bend, left, right) in listOf(
+                Triple("normal", NavManeuverCodes.GAODE_LEFT, NavManeuverCodes.GAODE_RIGHT),
+                Triple("slight", NavManeuverCodes.GAODE_SLIGHT_LEFT, NavManeuverCodes.GAODE_SLIGHT_RIGHT),
+                Triple("keep", NavManeuverCodes.GAODE_SLIGHT_LEFT, NavManeuverCodes.GAODE_SLIGHT_RIGHT),
+                Triple("sharp", NavManeuverCodes.GAODE_HARD_LEFT, NavManeuverCodes.GAODE_HARD_RIGHT),
+                Triple("u_turn", NavManeuverCodes.GAODE_UTURN, NavManeuverCodes.GAODE_UTURN_RIGHT),
+            )) for (road in listOf("turn_", "on_ramp_", "off_ramp_", "")) {
+                names["$road${bend}_left"] = left
+                names["$road${bend}_right"] = right
+            }
+            // An exit is drawn beside the road it leaves: the same picture as ic_merge_right.
+            for (name in listOf("fork", "off_ramp_normal")) {
+                names["${name}_left"] = NavManeuverCodes.GAODE_SLIGHT_LEFT
+                names["${name}_right"] = NavManeuverCodes.GAODE_SLIGHT_RIGHT
+            }
+            return names.mapKeys { "maneuver_${it.key}" }
+        }
+
+        /** The best picture's code, only when it is close and every picture meaning something else is
+         *  clearly further away. */
+        internal fun match(mask: GlyphMask, refs: List<Reference>): Int? {
+            val scored = refs.map { GlyphMatcher.score(mask, it.shape) to it.code }
+            val (best, code) = scored.maxByOrNull { it.first } ?: return null
+            val other = scored.filter { it.second != code }.maxOfOrNull { it.first } ?: 0.0
+            return code.takeIf { best >= MIN_SCORE && best - other >= MIN_LEAD }
+        }
+
+        /** The picture alone, cut out of its margins and centred: any size, colour and padding. */
+        internal fun shape(pixels: IntArray, width: Int, height: Int): GlyphMask? {
+            if (width < GRID || height < GRID || pixels.size < width * height) return null
+            val ink = ink(pixels, width, height)
+            var left = width; var right = -1; var top = height; var bottom = -1
+            for (y in 0 until height) for (x in 0 until width) if (ink[y * width + x] > MIN_ALPHA) {
+                left = min(left, x); right = max(right, x); top = min(top, y); bottom = max(bottom, y)
+            }
+            if (right < 0) return null
+            val size = max(right - left, bottom - top) + 1.0
+            val x0 = (left + right + 1 - size) / 2
+            val y0 = (top + bottom + 1 - size) / 2
+            val step = size / (GRID * SAMPLES)
+            val sums = IntArray(GRID * GRID)
+            for (j in 0 until GRID * SAMPLES) for (i in 0 until GRID * SAMPLES) {
+                val x = (x0 + (i + 0.5) * step).toInt(); val y = (y0 + (j + 0.5) * step).toInt()
+                if (x in left..right && y in top..bottom) sums[j / SAMPLES * GRID + i / SAMPLES] += ink[y * width + x]
+            }
+            return GlyphMask(IntArray(sums.size) { sums[it] / (SAMPLES * SAMPLES) })
+        }
+
+        /** 0..255 per pixel. Maps draws one colour on nothing; on a filled tile, what differs from it. */
+        private fun ink(pixels: IntArray, width: Int, height: Int): IntArray {
+            val corners = listOf(0, width - 1, (height - 1) * width, width * height - 1).map { pixels[it] }
+            if (corners.any { it ushr 24 < 128 }) return IntArray(width * height) { pixels[it] ushr 24 }
+            val tile = corners[0]
+            return IntArray(width * height) { i ->
+                listOf(16, 8, 0).maxOf { s -> abs((pixels[i] shr s and 0xFF) - (tile shr s and 0xFF)) }
+            }
+        }
+
+        /** Reads the pictures of the Maps app installed as [pkg]; null when it is not. */
+        internal fun installed(context: Context, pkg: String): Loaded? = runCatching {
+            @Suppress("DEPRECATION")
+            val version = context.packageManager.getPackageInfo(pkg, 0).lastUpdateTime
+            Loaded(version) { references(context.packageManager.getResourcesForApplication(pkg), pkg) }
+        }.getOrNull()
+
+        @Suppress("DiscouragedApi") // another app's resources have no R class here
+        internal fun references(res: Resources, pkg: String): List<Reference> {
+            fun id(name: String, type: String) = res.getIdentifier(name, type, pkg).takeIf { it != 0 }
+            val drawn = DRAWN.mapNotNull { (name, code) ->
+                reference(name, code) {
+                    id(name, "drawable")?.let { res.getDrawable(it, null) }?.apply { setBounds(0, 0, RENDER_PX, RENDER_PX) }?.draw(it)
+                }
+            }
+            return drawn + RAW.flatMap { (name, codes) ->
+                val svg = id(name, "raw")?.let { runCatching { small(res, it) }.getOrNull() }
+                if (svg == null) emptyList() else listOfNotNull(
+                    reference(name, codes.first) { MapsSvg.draw(svg, it) },
+                    reference("$name mirrored", codes.second) {
+                        it.scale(-1f, 1f, RENDER_PX / 2f, 0f)
+                        MapsSvg.draw(svg, it)
+                    },
+                )
+            }
+        }
+
+        /** Maps' own are under 1 KB; anything large is not one of them. */
+        private fun small(res: Resources, id: Int): String? = res.openRawResource(id).use { file ->
+            val bytes = ByteArray(MAX_SVG_BYTES + 1)
+            var size = 0
+            while (size < bytes.size) {
+                val read = file.read(bytes, size, bytes.size - size)
+                if (read < 0) break
+                size += read
+            }
+            if (size > MAX_SVG_BYTES) null else String(bytes, 0, size)
+        }
+
+        private fun reference(name: String, code: Int, draw: (Canvas) -> Unit): Reference? = runCatching {
+            val bitmap = Bitmap.createBitmap(RENDER_PX, RENDER_PX, Bitmap.Config.ARGB_8888)
+            draw(Canvas(bitmap))
+            val pixels = IntArray(RENDER_PX * RENDER_PX)
+            bitmap.getPixels(pixels, 0, RENDER_PX, 0, 0, RENDER_PX, RENDER_PX)
+            shape(pixels, RENDER_PX, RENDER_PX)?.let { Reference(name, it, code) }
+        }.getOrNull()
+    }
+}

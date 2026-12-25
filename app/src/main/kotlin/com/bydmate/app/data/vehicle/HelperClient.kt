@@ -100,6 +100,7 @@ sealed class HudSdkCall(val method: Int, val sdkName: String) {
     data class PathName(val name: String) : HudSdkCall(HelperBinderProtocol.HUD_SDK_PATH_NAME, "sendNextPathName")
     data class RestRoute(val hours: Int, val minutes: Int, val mileageM: Long) :
         HudSdkCall(HelperBinderProtocol.HUD_SDK_REST_ROUTE, "sendRestRouteInfo")
+    data object TurnOnNavi : HudSdkCall(HelperBinderProtocol.HUD_SDK_TURN_ON_NAVI, "turnOnNavi") // BYDMate+
 
     /** The request after the method selector, in the order the daemon reads it. */
     fun writeTo(p: Parcel) {
@@ -108,6 +109,7 @@ sealed class HudSdkCall(val method: Int, val sdkName: String) {
             is Guidance -> { p.writeInt(turnKind); p.writeInt(distanceM) }
             is PathName -> p.writeString(name)
             is RestRoute -> { p.writeInt(hours); p.writeInt(minutes); p.writeLong(mileageM) }
+            TurnOnNavi -> Unit // BYDMate+
         }
     }
 }

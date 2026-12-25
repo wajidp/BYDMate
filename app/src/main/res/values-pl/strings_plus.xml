@@ -45,8 +45,12 @@
     <string name="plus_diag_failed">Wysyłanie nie powiodło się: %1$s</string>
     <string name="plus_nav_vela_title">Vela na HUD</string>
     <string name="plus_nav_vela_desc">Pokazuje manewry z Vela na szybie. Ustaw w Vela język angielski.</string>
+    <string name="plus_nav_google_title">Google Maps na HUD</string>
+    <string name="plus_nav_google_desc">Pokazuje manewry z Google Maps na szybie. Ustaw w Google Maps język angielski.</string>
+    <string name="plus_nav_turn_on_title">Manewry na zegarach (próba)</string>
+    <string name="plus_nav_turn_on_desc">Gdy karta nawigacji na zegarach jest pusta: na początku trasy wysyła polecenie BYD turnOnNavi. Działa z metodami 2 i 3. Najpierw wypróbuj na postoju.</string>
     <string name="plus_nav_record_title">Nagrywaj próbki nawigacji</string>
-    <string name="plus_nav_record_desc">Potrzebne, aby dodać Google Maps. Przez maksymalnie 30 minut zapisuje w tym aucie powiadomienia nawigacyjne Google Maps i Vela, razem z nazwami ulic. Nic nie jest wysyłane.</string>
+    <string name="plus_nav_record_desc">Przez maksymalnie 30 minut zapisuje w tym aucie powiadomienia nawigacyjne Google Maps i Vela, razem z nazwami ulic, aby poprawić błędne lub brakujące manewry. Nic nie jest wysyłane.</string>
     <string name="plus_nav_samples">Zapisane próbki: %1$d</string>
     <string name="plus_nav_samples_delete">Usuń próbki</string>
 </resources>

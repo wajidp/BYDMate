@@ -92,6 +92,26 @@ class HudArmingTest {
     private fun arming(car: FakeCar, lines: MutableList<String> = mutableListOf()) =
         HudArming(car.helper, prefs).apply { log = { lines += it } }
 
+    /** BYDMate+: ClusterTurnOn hangs on this hook. */
+    @Test fun `the held hook runs only on a guided route with the status up`() = runTest {
+        val car = FakeCar()
+        val a = arming(car)
+        var guided = false
+        var held = 0
+        a.onHeld = { assertTrue(a.armed); held++ }
+        a.start(backgroundScope) { guided }
+        advanceTimeBy(HudArming.CHECK_PERIOD_MS * 2)
+        assertEquals(0, held)
+        guided = true
+        advanceTimeBy(HudArming.CHECK_PERIOD_MS * 2)
+        assertTrue("arm and re-check", held in 2..3)
+        guided = false
+        advanceTimeBy(HudArming.CHECK_PERIOD_MS)
+        val before = held
+        advanceTimeBy(HudArming.CHECK_PERIOD_MS * 2)
+        assertEquals(before, held)
+    }
+
     // --- arm: order and guards ---
 
     @Test fun `first arm keeps the as-found layout and raises the status through the SDK`() = runTest {

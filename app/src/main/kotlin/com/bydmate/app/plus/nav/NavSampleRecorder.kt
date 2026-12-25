@@ -99,8 +99,7 @@ class NavSampleRecorder(private val dir: File, private val nowMs: () -> Long = {
         const val LIMIT_MS = 30 * 60_000L
         const val MAX_SAMPLES = 400
         const val TEXT_GAP_MS = 5_000L
-        const val GOOGLE_MAPS = "com.google.android.apps.maps"
-        val PACKAGES = setOf(NavigatorFeed.VELA, GOOGLE_MAPS)
+        val PACKAGES = NavigatorFeed.GOOGLE_PACKAGES + NavigatorFeed.VELA
         private const val PREFIX = "nav-"
         private val UNSAFE = Regex("[^A-Za-z0-9_]")
 

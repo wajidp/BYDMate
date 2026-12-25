@@ -8,6 +8,7 @@ import com.bydmate.app.diagnostics.Trace
 import com.bydmate.app.diagnostics.TraceArea
 import com.bydmate.app.navdata.NavA11yFeed
 import com.bydmate.app.navdata.NavGuidanceHub
+import com.bydmate.app.plus.nav.clusterTurnOn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -229,7 +230,9 @@ class HudController @Inject constructor(
     }
 
     private fun startArming(arm: HudArming) {
-        arm.beforeDisarm = { channels?.close() }
+        val turnOn = clusterTurnOn(context, helperClient, arm) // BYDMate+
+        arm.onHeld = turnOn::step // BYDMate+
+        arm.beforeDisarm = { turnOn.reset() /* BYDMate+ */; channels?.close() }
         arm.afterArm = { channels?.reopen() }
         arm.start(scope, layoutOwned = { !armingPaused }) { !armingPaused && NavGuidanceHub.snapshot().active }
     }

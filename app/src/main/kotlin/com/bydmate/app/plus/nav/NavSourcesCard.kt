@@ -23,7 +23,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** BYDMate+ rows in the HUD settings: Vela as a source, and the notification sample recorder. */
+/** BYDMate+ rows in the HUD settings: Vela and Google Maps as sources, the cluster card trial, and
+ *  the notification sample recorder. */
 @Composable
 internal fun NavSourcesCard() {
     val context = LocalContext.current
@@ -31,6 +32,8 @@ internal fun NavSourcesCard() {
     val recorder = remember { NavSampleRecorder.get(context.applicationContext) }
     val scope = rememberCoroutineScope()
     var vela by remember { mutableStateOf(prefs.getBoolean(NavigatorFeed.KEY_VELA, true)) }
+    var google by remember { mutableStateOf(prefs.getBoolean(NavigatorFeed.KEY_GOOGLE, true)) }
+    var turnOn by remember { mutableStateOf(prefs.getBoolean(NavigatorFeed.KEY_TURN_ON, false)) }
     var recording by remember { mutableStateOf(recorder.recording) }
     var samples by remember { mutableIntStateOf(0) }
     // The recorder stops by itself and samples arrive while the screen is open.
@@ -51,6 +54,27 @@ internal fun NavSourcesCard() {
             vela = on
             prefs.edit().putBoolean(NavigatorFeed.KEY_VELA, on).apply()
             if (!on) NavGuidanceHub.endFromNavigator(NavGuidanceHub.Owner.VELA)
+        },
+    )
+    SettingToggleRow(
+        title = stringResource(R.string.plus_nav_google_title),
+        traceId = "plus_nav_google",
+        description = stringResource(R.string.plus_nav_google_desc),
+        checked = google,
+        onCheckedChange = { on ->
+            google = on
+            prefs.edit().putBoolean(NavigatorFeed.KEY_GOOGLE, on).apply()
+            if (!on) NavGuidanceHub.endFromNavigator(NavGuidanceHub.Owner.GOOGLE_MAPS)
+        },
+    )
+    SettingToggleRow(
+        title = stringResource(R.string.plus_nav_turn_on_title),
+        traceId = "plus_nav_turn_on",
+        description = stringResource(R.string.plus_nav_turn_on_desc),
+        checked = turnOn,
+        onCheckedChange = { on ->
+            turnOn = on
+            prefs.edit().putBoolean(NavigatorFeed.KEY_TURN_ON, on).apply()
         },
     )
     SettingToggleRow(

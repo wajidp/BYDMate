@@ -45,8 +45,12 @@
     <string name="plus_diag_failed">Falha no envio: %1$s</string>
     <string name="plus_nav_vela_title">Vela no HUD</string>
     <string name="plus_nav_vela_desc">Mostra as curvas do Vela no para-brisa. Defina o idioma do Vela como inglês.</string>
+    <string name="plus_nav_google_title">Google Maps no HUD</string>
+    <string name="plus_nav_google_desc">Mostra as curvas do Google Maps no para-brisa. Defina o idioma do Google Maps como inglês.</string>
+    <string name="plus_nav_turn_on_title">Curvas no painel de instrumentos (teste)</string>
+    <string name="plus_nav_turn_on_desc">Se o cartão de navegação do painel ficar vazio: envia o comando turnOnNavi da BYD no início da rota. Funciona com os métodos 2 e 3. Teste primeiro com o carro parado.</string>
     <string name="plus_nav_record_title">Gravar amostras de navegação</string>
-    <string name="plus_nav_record_desc">Para adicionar o Google Maps. Guarda neste carro, por até 30 minutos, as notificações de navegação dele e do Vela, incluindo nomes de ruas. Nada é enviado.</string>
+    <string name="plus_nav_record_desc">Guarda neste carro, por até 30 minutos, as notificações de navegação do Google Maps e do Vela, incluindo nomes de ruas, para corrigir curvas erradas ou ausentes. Nada é enviado.</string>
     <string name="plus_nav_samples">Amostras salvas: %1$d</string>
     <string name="plus_nav_samples_delete">Apagar amostras</string>
 </resources>

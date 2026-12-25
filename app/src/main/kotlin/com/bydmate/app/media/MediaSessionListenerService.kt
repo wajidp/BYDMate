@@ -94,6 +94,8 @@ class MediaSessionListenerService : NotificationListenerService() {
         isConnected = true
         Log.i(TAG, "listener connected")
         Trace.event(TraceArea.HUD, "notif-listener", "state" to "connected")
+        // BYDMate+: a route that began before the listener was bound.
+        runCatching { activeNotifications?.forEach { n -> feed?.takeIf { it.handles(n.packageName) }?.onPosted(n) } }
     }
 
     override fun onListenerDisconnected() {
