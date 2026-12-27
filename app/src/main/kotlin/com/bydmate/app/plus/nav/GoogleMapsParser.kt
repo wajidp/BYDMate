@@ -102,7 +102,7 @@ object GoogleMapsParser {
         picture == null || picture == 0 && words != NavManeuverCodes.GAODE_STRAIGHT -> words
         words == 0 || words == NavManeuverCodes.GAODE_STRAIGHT -> picture
         group(words) != group(picture) -> 0
-        group(words) == ROUNDABOUT -> words
+        words in ROUNDABOUT_EXITS -> words
         else -> picture
     }
 
@@ -110,7 +110,7 @@ object GoogleMapsParser {
         NavManeuverCodes.GAODE_LEFT, NavManeuverCodes.GAODE_SLIGHT_LEFT, NavManeuverCodes.GAODE_HARD_LEFT -> LEFT
         NavManeuverCodes.GAODE_RIGHT, NavManeuverCodes.GAODE_SLIGHT_RIGHT, NavManeuverCodes.GAODE_HARD_RIGHT -> RIGHT
         NavManeuverCodes.GAODE_UTURN, NavManeuverCodes.GAODE_UTURN_RIGHT -> UTURN
-        NavManeuverCodes.GAODE_ROUNDABOUT_ENTER, in ROUNDABOUT_EXITS -> ROUNDABOUT
+        in Roundabouts.CODES, in ROUNDABOUT_EXITS -> ROUNDABOUT
         else -> code
     }
 

@@ -53,4 +53,9 @@
     <string name="plus_nav_record_desc">Да 30 хвілін захоўвае на гэтай машыне навігацыйныя апавяшчэнні Google Maps і Vela, уключаючы назвы вуліц, каб выправіць распазнаванне. Нікуды не адпраўляецца.</string>
     <string name="plus_nav_samples">Захавана ўзораў: %1$d</string>
     <string name="plus_nav_samples_delete">Выдаліць узоры</string>
+    <string name="plus_nav_log_title">Журнал паваротаў</string>
+    <string name="plus_nav_log_desc">Кожны паварот Google Maps: яго малюнак і той, што пайшоў на шкло. Захоўваецца толькі на гэтай машыне, з назвамі вуліц. Запісаў: %1$d</string>
+    <string name="plus_nav_log_delete">Выдаліць журнал</string>
+    <string name="plus_eta_test_title">Праверка часу прыбыцця на шкле</string>
+    <string name="plus_eta_test_desc">Шэсць тэставых экранаў, крыху больш за дзве хвіліны: месца пад стрэлкай і асобнае поле часу. Машына стаіць, маршрут не запушчаны. Сфатаграфуйце шкло на кожным: TEST 1…TEST 6</string>
 </resources>

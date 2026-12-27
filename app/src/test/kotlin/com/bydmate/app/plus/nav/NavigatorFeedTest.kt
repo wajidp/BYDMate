@@ -46,6 +46,7 @@ class NavigatorFeedTest {
     private val recorder = NavSampleRecorder(samples) { now }
     private val recordExec = FakeExecutor()
     /** Stands in for the Maps app's own pictures: a bar on the left or on the right. */
+    private val turns = NavTurnLog(File(context.cacheDir, "turns"))
     private var pictureReads = 0
     private val maneuvers = GoogleManeuvers { pkg ->
         pictureReads++
@@ -54,7 +55,7 @@ class NavigatorFeedTest {
                 .map { (code, b) -> GoogleManeuvers.Reference("$code", GoogleManeuvers.shape(pixels(b), b.width, b.height)!!, code) }
         }.takeIf { pkg == REVANCED }
     }
-    private val feed = NavigatorFeed(context, exec, recorder, recordExec, maneuvers) { now }
+    private val feed = NavigatorFeed(context, exec, recorder, recordExec, turns, maneuvers) { now }
 
     private fun pixels(b: Bitmap) = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
 
@@ -67,6 +68,7 @@ class NavigatorFeedTest {
         NavGuidanceHub.reset()
         prefs.edit().clear().commit()
         samples.deleteRecursively()
+        turns.clear()
     }
 
     private fun hub() = NavGuidanceHub.snapshot(now)
@@ -205,6 +207,39 @@ class NavigatorFeedTest {
         recorder.start()
         feed.onPosted(sbn(drawn, id = 1, pkg = REVANCED))
         assertEquals(1, recorder.count())
+    }
+
+    @Test fun `Maps' own picture goes to the glass only when it is surely the turn`() {
+        fun post(text: String, picture: Bitmap?) {
+            feed.onPosted(sbn(Notification.Builder(context, "c").setContentTitle("300 m").setContentText(text).setOngoing(true)
+                .setCategory(Notification.CATEGORY_NAVIGATION)
+                .apply { if (picture != null) setLargeIcon(Icon.createWithBitmap(picture)) }.build(), pkg = REVANCED))
+        }
+        post("Main St", bar(1))
+        assertTrue(hub().maneuverPng!!.isNotEmpty())
+        post("Turn left onto Main St", bar(1)) // the words contradict it
+        assertEquals(0 to null, hub().maneuverGaode to hub().maneuverPng)
+        post("Turn left onto Main St", Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).apply { eraseColor(-1) })
+        assertEquals(1 to null, hub().maneuverGaode to hub().maneuverPng)
+        post("Turn left onto Main St", null)
+        assertEquals(1 to null, hub().maneuverGaode to hub().maneuverPng)
+        assertEquals(4, turns.count())
+    }
+
+    /** A drawn exit says more than a number, a number more than a ring without an exit or a merge. */
+    @Test fun `the words' exit number keeps its icon unless the picture shows the exit`() {
+        fun picture(words: String, code: Int): ByteArray? {
+            val one = GoogleManeuvers { GoogleManeuvers.Loaded(1) {
+                listOf(GoogleManeuvers.Reference("x", GoogleManeuvers.shape(pixels(bar(1)), 64, 64)!!, code)) } }
+            val n = Notification.Builder(context, "c").setContentTitle("300 m").setContentText(words)
+                .setLargeIcon(Icon.createWithBitmap(bar(1))).build()
+            return ((GooglePost.read(context, sbn(n, pkg = REVANCED), one, 0).post) as NavPost.Guiding).picture
+        }
+        val second = "At the roundabout, take the 2nd exit"
+        listOf(second to 20, second to 18, "Main St" to 13, "Main St" to 0, "Turn right" to 2, "Turn right" to 8)
+            .forEach { (words, code) -> assertTrue("$words $code", picture(words, code) != null) }
+        listOf(second to 13, second to 14, second to 0, "Turn right" to 0, "Turn right" to 1, "Turn right" to 18)
+            .forEach { (words, code) -> assertEquals("$words $code", null, picture(words, code)) }
     }
 
     @Test fun `an unknown picture takes the arrow off continue, and none is read while switched off`() {

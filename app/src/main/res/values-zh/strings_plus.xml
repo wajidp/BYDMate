@@ -53,4 +53,9 @@
     <string name="plus_nav_record_desc">最多 30 分钟内，将 Google 地图和 Vela 的导航通知（包括街道名称）保存在本车上，用于修正错误或缺失的转向，不会上传。</string>
     <string name="plus_nav_samples">已保存样本：%1$d</string>
     <string name="plus_nav_samples_delete">删除样本</string>
+    <string name="plus_nav_log_title">转向记录</string>
+    <string name="plus_nav_log_desc">Google 地图的每次转向：原图与发送到挡风玻璃的图标对照。仅保存在本车，包含街道名称。条目：%1$d</string>
+    <string name="plus_nav_log_delete">删除转向记录</string>
+    <string name="plus_eta_test_title">挡风玻璃到达时间测试</string>
+    <string name="plus_eta_test_desc">六个测试画面，两分钟多一点：箭头下方的位置，以及单独的到达时间字段。请停车且不要运行导航路线。请为 TEST 1 到 TEST 6 分别拍照</string>
 </resources>

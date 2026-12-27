@@ -53,4 +53,9 @@
     <string name="plus_nav_record_desc">До 30 минут сохраняет на этой машине навигационные уведомления Google Maps и Vela, включая названия улиц: по ним можно исправить распознавание. Никуда не отправляется.</string>
     <string name="plus_nav_samples">Сохранено образцов: %1$d</string>
     <string name="plus_nav_samples_delete">Удалить образцы</string>
+    <string name="plus_nav_log_title">Журнал поворотов</string>
+    <string name="plus_nav_log_desc">Каждый поворот Google Maps: его картинка и та, что ушла на стекло. Хранится только на этой машине, с названиями улиц. Записей: %1$d</string>
+    <string name="plus_nav_log_delete">Удалить журнал</string>
+    <string name="plus_eta_test_title">Проверка времени прибытия на стекле</string>
+    <string name="plus_eta_test_desc">Шесть тестовых экранов, чуть больше двух минут: место под стрелкой и отдельное поле времени. Машина стоит, маршрут не запущен. Сфотографируйте стекло на каждом: их номера TEST 1…TEST 6</string>
 </resources>

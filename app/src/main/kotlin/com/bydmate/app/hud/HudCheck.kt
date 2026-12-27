@@ -13,6 +13,7 @@ import com.bydmate.app.diagnostics.Trace
 import com.bydmate.app.diagnostics.TraceArea
 import com.bydmate.app.helper.HelperBinderProtocol
 import com.bydmate.app.navdata.NavGuidanceHub
+import com.bydmate.app.plus.nav.HudTestScreen // BYDMate+
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -112,6 +113,9 @@ class HudCheck @Inject constructor(
     internal var log: (String) -> Unit = { Log.i(TAG, it) }
 
     private var job: Job? = null
+    /** BYDMate+: the screens shown in place of the four steps; empty = the check itself. */
+    @Volatile internal var plusScreens: List<HudTestScreen> = emptyList()
+    val stepCount: Int get() = plusScreens.size.takeIf { it > 0 } ?: STEPS
 
     /** What one run holds from step to step, and what the restore has to undo. */
     private inner class Run {
@@ -131,8 +135,9 @@ class HudCheck @Inject constructor(
     }
 
     /** Starts a check unless one runs; the outcome lands in [state]. */
-    fun start() {
+    fun start(screens: List<HudTestScreen> = emptyList()) {
         if (job?.isActive == true) return
+        plusScreens = screens // BYDMate+
         job = scope.launch { run() }
     }
 
@@ -164,7 +169,7 @@ class HudCheck @Inject constructor(
         } finally {
             withContext(NonCancellable) { restore(run, routeStep, movingStep) }
         }
-        _askAnswer.value = completed && _state.value == State.Done
+        _askAnswer.value = completed && _state.value == State.Done && plusScreens.isEmpty() /* BYDMate+ */
     }
 
     /**
@@ -218,6 +223,7 @@ class HudCheck @Inject constructor(
         val gateway = gatewayPresent()
         census(run, gateway)
         HudIconLoader.init(context)
+        if (plusScreens.isNotEmpty()) return plusSteps(run, gateway) // BYDMate+
 
         _state.value = State.Step(1)
         openGateway(run, gateway)
@@ -278,6 +284,28 @@ class HudCheck @Inject constructor(
         logLmcnStep(run, lmcnFrames(run, bridge))
     }
 
+    /** BYDMate+: each screen in turn, the status raised only when the chosen way raises it. */
+    private suspend fun plusSteps(run: Run, gateway: Boolean) {
+        openGateway(run, gateway)
+        if (run.sink == null) return // said by [outcome]
+        val raised = hudController.mode() != HudController.MODE_GLASS_ONLY
+        // The binding took a while: still parked, and a route that just ended has closed its status.
+        if (raised) repeat(SETTLE_LOOKS) {
+            delay(SPEED_LOOK_MS)
+            watchGuidance(1)
+            watchSpeed(run, 1, SPEED_LOOK_MS)
+        }
+        plusScreens.forEachIndexed { i, screen ->
+            _state.value = State.Step(i + 1)
+            watchGuidance(i + 1)
+            if (raised && i == 0) run.arming.traceArm("probe-arm", run.arming.arm())
+            val rcs = frames(run, i + 1, screen.distanceMeters, screen.road, recheck = raised, screen = screen)
+            logSomeIpStep(i + 1, raised, run.startRc, rcs, screen.distanceMeters)
+            // What the glass may hold on to must not pass for the next screen's.
+            run.sink?.let { sink -> runCatching { sink.fireEvent(HudSomeIpBridge.TOPIC_NAVI, HudProtobufBuilder.buildClearFrame(0)) } }
+        }
+    }
+
     private suspend fun census(run: Run, gateway: Boolean) {
         val sdk = when (helperClient.hudNaviStatus(HelperBinderProtocol.HUD_NAVI_PROBE)?.outcome) {
             HelperBinderProtocol.HUD_NAVI_CALLED -> "present"
@@ -313,12 +341,15 @@ class HudCheck @Inject constructor(
     }
 
     /** One step of SOME/IP frames at the product's pace; returns how often each rc came back. */
-    private suspend fun frames(run: Run, step: Int, marker: Int, road: String, recheck: Boolean): Map<Int, Int> {
+    @Suppress("LongParameterList") // upstream's five and BYDMate+'s screen
+    private suspend fun frames(
+        run: Run, step: Int, marker: Int, road: String, recheck: Boolean, screen: HudTestScreen? = null,
+    ): Map<Int, Int> {
         val rcs = sortedMapOf<Int, Int>()
         val frame = HudProtobufBuilder.buildFrameSafe(
-            maneuverGaode = GAODE_TURN, distanceMeters = marker, road = road, etaString = null,
-            totalDistMeters = 0, speedLimit = 0, maneuverIconPng = HudIconLoader.iconFor(GAODE_TURN),
-            speedSignPng = null,
+            maneuverGaode = GAODE_TURN, distanceMeters = marker, road = road, etaString = screen?.eta,
+            totalDistMeters = 0, speedLimit = screen?.limit ?: 0, maneuverIconPng = HudIconLoader.iconFor(GAODE_TURN),
+            speedSignPng = screen?.sign,
         )
         var elapsedMs = 0L
         var sinceCheckMs = 0L
@@ -474,16 +505,17 @@ class HudCheck @Inject constructor(
         // Still the check's layout: the product's loop keeps off it until the retry is over.
         val routeInRetry = deferred && retryDeferredLayout(run)
         hudController.armingPaused = false
-        val end = outcome(routeStep != null || routeInRetry, movingStep)
+        val end = outcome(routeStep != null || routeInRetry, movingStep, unsent = plusScreens.isNotEmpty() && run.sink == null)
         _state.value = end
         if (end != State.Done) _notice.value = end
     }
 
     /** The check's last state: a route that started, in the steps or during the layout retry,
      *  wins over moving off. */
-    private fun outcome(routeStarted: Boolean, movingStep: Int?): State = when {
+    private fun outcome(routeStarted: Boolean, movingStep: Int?, unsent: Boolean): State = when {
         routeStarted -> State.RouteStarted
         movingStep != null -> State.Refused(Refusal.MOVING)
+        unsent -> State.Refused(Refusal.NO_LINK) // BYDMate+
         else -> State.Done
     }
 
@@ -574,6 +606,8 @@ class HudCheck @Inject constructor(
         private const val BIND_TIMEOUT_MS = 15_000L
         /** How often the CAN step looks for a route between its 5 s re-sends. */
         private const val GUIDANCE_LOOK_MS = 1_000L
+        /** BYDMate+: looks at the speed and the route before the status is raised. */
+        private const val SETTLE_LOOKS = 3
         /** How often the steps read the speed. */
         private const val SPEED_LOOK_MS = 1_000L
         /** How long the restore waits for a fullscreen cluster to let the layout back. */

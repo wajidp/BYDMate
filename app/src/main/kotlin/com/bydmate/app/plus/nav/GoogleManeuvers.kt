@@ -19,20 +19,23 @@ class GoogleManeuvers(private val load: (pkg: String) -> Loaded?) {
 
     class Reference(val name: String, val shape: GlyphMask, val code: Int)
 
+    /** What a picture was read as: the closest of Maps' own, how close, and how close the closest one
+     *  meaning another turn is. [code]: the hub's maneuver code; null when it is not clearly one of
+     *  them, 0 when it is one the glass has no arrow for. */
+    class Seen(val code: Int?, val name: String, val score: Double, val other: Double)
+
     private class Refs(val pkg: String, val version: Long, val shapes: List<Reference>)
 
     private var refs: Refs? = null
 
-    /** The hub's maneuver code; null when the picture is not clearly one of Maps' own, 0 when it is
-     *  one the glass has no arrow for. Slow the first time: never on a binder thread. */
-    fun code(pkg: String, picture: Bitmap): Int? {
-        val pixels = IntArray(picture.width * picture.height)
-        picture.getPixels(pixels, 0, picture.width, 0, 0, picture.width, picture.height)
-        val mask = shape(pixels, picture.width, picture.height) ?: return null
-        refs?.takeIf { it.pkg == pkg }?.let { held -> match(mask, held.shapes)?.let { return it } }
+    /** Null when there is nothing to compare. Slow the first time: never on a binder thread. */
+    fun read(pkg: String, picture: Bitmap): Seen? {
+        val mask = shape(picture.argb(), picture.width, picture.height) ?: return null
+        val seen = refs?.takeIf { it.pkg == pkg }?.let { match(mask, it.shapes) }
+        if (seen?.code != null) return seen
         // Not recognised: Maps may have been updated since its pictures were read.
         val loaded = load(pkg) ?: return null
-        if (refs?.let { it.pkg == pkg && it.version == loaded.version } == true) return null
+        if (refs?.let { it.pkg == pkg && it.version == loaded.version } == true) return seen
         val fresh = loaded.references()
         refs = Refs(pkg, loaded.version, fresh)
         return match(mask, fresh)
@@ -65,8 +68,8 @@ class GoogleManeuvers(private val load: (pkg: String) -> Loaded?) {
             // No side in the picture; a roundabout's exit number is not in it either.
             "ic_merge" to (0 to 0),
             "ic_roundabout_exit" to (0 to 0),
-        ) + listOf("", "_straight", "_u_turn", "_left", "_right", "_slight_left", "_slight_right", "_sharp_left", "_sharp_right")
-            .associate { "ic_roundabout$it" to (NavManeuverCodes.GAODE_ROUNDABOUT_ENTER to NavManeuverCodes.GAODE_ROUNDABOUT_ENTER) }
+            // Drawn for driving on the right; mirrored, for driving on the left.
+        ) + Roundabouts.ENDS.associate { "ic_roundabout$it" to (Roundabouts.code(it, clockwise = false) to Roundabouts.code(Roundabouts.mirrored(it), clockwise = true)) }
 
         private val DRAWN: Map<String, Int> = drawn()
 
@@ -76,10 +79,13 @@ class GoogleManeuvers(private val load: (pkg: String) -> Loaded?) {
             for (name in listOf("straight", "depart", "name_change")) names[name] = NavManeuverCodes.GAODE_STRAIGHT
             for (name in listOf("merge", "merge_left", "merge_right", "roundabout_exit_cw", "roundabout_exit_ccw")) names[name] = 0
             for (end in listOf("", "_left", "_right", "_straight")) names["destination$end"] = NavManeuverCodes.GAODE_ARRIVE
-            for (way in listOf("cw", "ccw")) for (end in listOf(
-                "", "_straight", "_u_turn", "_normal_left", "_normal_right", "_slight_left", "_slight_right", "_sharp_left", "_sharp_right",
-            )) names["roundabout_enter_and_exit_$way$end"] = NavManeuverCodes.GAODE_ROUNDABOUT_ENTER
-            for (way in listOf("cw", "ccw")) names["roundabout_enter_$way"] = NavManeuverCodes.GAODE_ROUNDABOUT_ENTER
+            for (way in listOf("cw", "ccw")) {
+                for (end in Roundabouts.ENDS) {
+                    val name = if (end == "_left" || end == "_right") "_normal$end" else end
+                    names["roundabout_enter_and_exit_$way$name"] = Roundabouts.code(end, clockwise = way == "cw")
+                }
+                names["roundabout_enter_$way"] = Roundabouts.code("", clockwise = way == "cw")
+            }
             for ((bend, left, right) in listOf(
                 Triple("normal", NavManeuverCodes.GAODE_LEFT, NavManeuverCodes.GAODE_RIGHT),
                 Triple("slight", NavManeuverCodes.GAODE_SLIGHT_LEFT, NavManeuverCodes.GAODE_SLIGHT_RIGHT),
@@ -98,17 +104,17 @@ class GoogleManeuvers(private val load: (pkg: String) -> Loaded?) {
             return names.mapKeys { "maneuver_${it.key}" }
         }
 
-        /** The best picture's code, only when it is close and every picture meaning something else is
-         *  clearly further away. */
-        internal fun match(mask: GlyphMask, refs: List<Reference>): Int? {
-            val scored = refs.map { GlyphMatcher.score(mask, it.shape) to it.code }
-            val (best, code) = scored.maxByOrNull { it.first } ?: return null
-            val other = scored.filter { it.second != code }.maxOfOrNull { it.first } ?: 0.0
-            return code.takeIf { best >= MIN_SCORE && best - other >= MIN_LEAD }
+        /** The best picture; its code only when it is close and every picture meaning something else
+         *  is clearly further away. */
+        internal fun match(mask: GlyphMask, refs: List<Reference>): Seen? {
+            val scored = refs.map { GlyphMatcher.score(mask, it.shape) to it }
+            val (best, ref) = scored.maxByOrNull { it.first } ?: return null
+            val other = scored.filter { Roundabouts.exit(it.second.code) != Roundabouts.exit(ref.code) }.maxOfOrNull { it.first } ?: 0.0
+            return Seen(ref.code.takeIf { best >= MIN_SCORE && best - other >= MIN_LEAD }, ref.name, best, other)
         }
 
         /** The picture alone, cut out of its margins and centred: any size, colour and padding. */
-        internal fun shape(pixels: IntArray, width: Int, height: Int): GlyphMask? {
+        internal fun shape(pixels: IntArray, width: Int, height: Int, grid: Int = GRID): GlyphMask? {
             if (width < GRID || height < GRID || pixels.size < width * height) return null
             val ink = ink(pixels, width, height)
             var left = width; var right = -1; var top = height; var bottom = -1
@@ -119,11 +125,11 @@ class GoogleManeuvers(private val load: (pkg: String) -> Loaded?) {
             val size = max(right - left, bottom - top) + 1.0
             val x0 = (left + right + 1 - size) / 2
             val y0 = (top + bottom + 1 - size) / 2
-            val step = size / (GRID * SAMPLES)
-            val sums = IntArray(GRID * GRID)
-            for (j in 0 until GRID * SAMPLES) for (i in 0 until GRID * SAMPLES) {
+            val step = size / (grid * SAMPLES)
+            val sums = IntArray(grid * grid)
+            for (j in 0 until grid * SAMPLES) for (i in 0 until grid * SAMPLES) {
                 val x = (x0 + (i + 0.5) * step).toInt(); val y = (y0 + (j + 0.5) * step).toInt()
-                if (x in left..right && y in top..bottom) sums[j / SAMPLES * GRID + i / SAMPLES] += ink[y * width + x]
+                if (x in left..right && y in top..bottom) sums[j / SAMPLES * grid + i / SAMPLES] += ink[y * width + x]
             }
             return GlyphMask(IntArray(sums.size) { sums[it] / (SAMPLES * SAMPLES) })
         }
@@ -180,9 +186,7 @@ class GoogleManeuvers(private val load: (pkg: String) -> Loaded?) {
         private fun reference(name: String, code: Int, draw: (Canvas) -> Unit): Reference? = runCatching {
             val bitmap = Bitmap.createBitmap(RENDER_PX, RENDER_PX, Bitmap.Config.ARGB_8888)
             draw(Canvas(bitmap))
-            val pixels = IntArray(RENDER_PX * RENDER_PX)
-            bitmap.getPixels(pixels, 0, RENDER_PX, 0, 0, RENDER_PX, RENDER_PX)
-            shape(pixels, RENDER_PX, RENDER_PX)?.let { Reference(name, it, code) }
+            shape(bitmap.argb(), RENDER_PX, RENDER_PX)?.let { Reference(name, it, code) }
         }.getOrNull()
     }
 }

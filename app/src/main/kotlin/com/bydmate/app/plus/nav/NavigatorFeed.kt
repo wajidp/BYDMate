@@ -12,12 +12,14 @@ import com.bydmate.app.navdata.UnknownManeuverGate
 
 /** BYDMate+: feeds NavGuidanceHub from Vela's and Google Maps' ongoing navigation notifications.
  *  The callbacks run on the framework's binder thread and only queue work; posts are read on [executor]. */
+@Suppress("LongParameterList") // what the tests put in place of the car's
 class NavigatorFeed(
     private val context: Context,
     private val executor: NaviNotificationLane.LaneExecutor = NaviNotificationLane.ThreadLaneExecutor(),
     private val recorder: NavSampleRecorder = NavSampleRecorder.get(context),
     /** Apart from [executor]: drawing pictures must not make a turn late. */
     private val recordExecutor: NaviNotificationLane.LaneExecutor = NaviNotificationLane.ThreadLaneExecutor(),
+    private val turns: NavTurnLog = NavTurnLog.get(context),
     private val maneuvers: GoogleManeuvers = GoogleManeuvers { GoogleManeuvers.installed(context, it) },
     private val nowMs: () -> Long = { System.currentTimeMillis() },
 ) {
@@ -76,9 +78,8 @@ class NavigatorFeed(
         if (!ongoing && !shown) return
         // Reading Maps' pictures for the first time takes a while: only for guidance that is wanted.
         val wanted = prefs.getBoolean(KEY_GOOGLE, true) && (shown || n.category == Notification.CATEGORY_NAVIGATION)
-        val picture = if (wanted) maneuvers.picture(context, sbn) else null
-        val post = GoogleMapsParser.parse(n.text(Notification.EXTRA_TITLE), n.text(Notification.EXTRA_TEXT),
-            n.text(Notification.EXTRA_SUB_TEXT), picture)
+        val read = GooglePost.read(context, sbn, maneuvers.takeIf { wanted }, nowMs())
+        val post = read.post
         if (post == NavPost.Unreadable) logShape(sbn)
         val step = post is NavPost.Guiding
         val guidance = step || n.category == Notification.CATEGORY_NAVIGATION && post != NavPost.Unreadable
@@ -86,6 +87,7 @@ class NavigatorFeed(
             !ongoing && !step -> google.take(sbn.key, NavPost.Ended) // the arrival card
             shown || guidance -> google.take(sbn.key, post)
         }
+        if (wanted) recordExecutor.execute { guarded { turns.add(read) } }
     }
 
     private fun logShape(sbn: StatusBarNotification) {
@@ -123,10 +125,4 @@ class NavigatorFeed(
     }
 }
 
-private fun Notification.text(key: String): String? = extras.getCharSequence(key)?.toString()
-
-/** The turn's code, 0 for a picture it does not know; null when the post has none. */
-private fun GoogleManeuvers.picture(context: Context, sbn: StatusBarNotification): Int? {
-    if (sbn.notification.getLargeIcon() == null) return null
-    return runCatching { NotificationPictures.large(context, sbn.notification)?.let { code(sbn.packageName, it) } }.getOrNull() ?: 0
-}
+internal fun Notification.text(key: String): String? = extras.getCharSequence(key)?.toString()

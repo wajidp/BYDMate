@@ -53,4 +53,9 @@
     <string name="plus_nav_record_desc">Guarda neste carro, por até 30 minutos, as notificações de navegação do Google Maps e do Vela, incluindo nomes de ruas, para corrigir curvas erradas ou ausentes. Nada é enviado.</string>
     <string name="plus_nav_samples">Amostras salvas: %1$d</string>
     <string name="plus_nav_samples_delete">Apagar amostras</string>
+    <string name="plus_nav_log_title">Registo de manobras</string>
+    <string name="plus_nav_log_desc">Cada manobra do Google Maps: a imagem original ao lado da enviada para o para-brisas. Guardado apenas neste carro, com nomes de ruas. Entradas: %1$d</string>
+    <string name="plus_nav_log_delete">Apagar registo</string>
+    <string name="plus_eta_test_title">Teste da hora de chegada no para-brisas</string>
+    <string name="plus_eta_test_desc">Seis ecrãs de teste em pouco mais de dois minutos: o espaço abaixo da seta e o campo próprio da hora de chegada. Carro parado, sem rota ativa. Fotografe cada um, de TEST 1 a TEST 6</string>
 </resources>

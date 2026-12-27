@@ -36,7 +36,7 @@ internal class NavigatorSource(
 
     private fun apply(post: NavPost) {
         when (post) {
-            is NavPost.Guiding -> NavGuidanceHub.updateFromNavigator(owner, post.data, nowMs = nowMs())
+            is NavPost.Guiding -> NavGuidanceHub.updateFromNavigator(owner, post.data, picture = post.picture, nowMs = nowMs())
             NavPost.Blank -> blank()
             NavPost.Ended -> end()
             // Google's layout is not known for sure: the last turn must not stay up beside it.

@@ -116,7 +116,7 @@ object NavManeuverCodes {
         GAODE_TUNNEL to "тоннель",
     )
 
-    fun gaodePhrase(gaode: Int): String? = PHRASES[gaode]
+    fun gaodePhrase(gaode: Int): String? = PHRASES[if (gaode in 14..22) GAODE_ROUNDABOUT_ENTER else gaode] // BYDMate+
 
     // -- fallback: donor's internal-enum phrase table, collapsed straight to GAODE --
 

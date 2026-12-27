@@ -39,6 +39,7 @@ class HudAmapBroadcaster(private val context: Context) {
             10 -> 19       // U_TURN_RIGHT
             11, 12 -> 9    // STRAIGHT (solid, dotted)
             13 -> 11       // ROUNDABOUT_ENTER
+            in 14..22 -> 11 // BYDMate+: a roundabout with its way out, from Google Maps
             24 -> 12       // ROUNDABOUT_EXIT
             // Codes 25..34 arrive while approaching/entering the roundabout, so the canonical
             // icon is 11 (ENTER); 12 on approach rendered as an animated left turn on-car

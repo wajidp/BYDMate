@@ -53,4 +53,9 @@
     <string name="plus_nav_record_desc">Guarda en este coche, durante 30 minutos como máximo, las notificaciones de navegación de Google Maps y Vela, con los nombres de las calles, para corregir giros erróneos o ausentes. No se envía nada.</string>
     <string name="plus_nav_samples">Muestras guardadas: %1$d</string>
     <string name="plus_nav_samples_delete">Borrar muestras</string>
+    <string name="plus_nav_log_title">Registro de giros</string>
+    <string name="plus_nav_log_desc">Cada giro de Google Maps: su imagen junto a la enviada al parabrisas. Se guarda solo en este coche, con nombres de calles. Entradas: %1$d</string>
+    <string name="plus_nav_log_delete">Borrar registro</string>
+    <string name="plus_eta_test_title">Prueba de hora de llegada en el parabrisas</string>
+    <string name="plus_eta_test_desc">Seis pantallas de prueba en algo más de dos minutos: el espacio bajo la flecha y el campo propio de hora de llegada. Coche parado, sin ruta activa. Fotografía cada una, de TEST 1 a TEST 6</string>
 </resources>

@@ -98,4 +98,6 @@ internal fun NavSourcesCard() {
             Text(stringResource(R.string.plus_nav_samples_delete), color = BydTheme.colors.accentOrange)
         }
     }
+    NavTurnLogRows()
+    HudEtaTestRow()
 }

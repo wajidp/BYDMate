@@ -111,6 +111,9 @@ class GoogleMapsParserTest {
             Triple("Continue onto Main St", null, 11),
             Triple("Make a U-turn", 10, 10),
             Triple("At the roundabout, take the 3rd exit", 13, 27),
+            Triple("At the roundabout, take the 3rd exit", 20, 27),
+            Triple("Enter the roundabout", 20, 20), // the picture says where it is left
+            Triple("Turn right", 18, 0),
             Triple("At the roundabout, take the 3rd exit", 1, 0),
             Triple("Merge onto I-80 E", 0, 0),
         ).forEach { (words, picture, code) -> assertEquals("$words $picture", code, guiding("300 m", words, picture = picture).maneuverGaode) }

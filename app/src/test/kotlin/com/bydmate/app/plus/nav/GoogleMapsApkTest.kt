@@ -39,8 +39,10 @@ class GoogleMapsApkTest {
         val px = IntArray(bitmap.width * bitmap.height)
         bitmap.getPixels(px, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
         val mask = GoogleManeuvers.shape(px, bitmap.width, bitmap.height)!!
+        // To look at: what the glass gets.
+        if (name.startsWith("ic_")) File("build/maps-glass").apply { mkdirs() }.resolve("$name.png").writeBytes(GlassPicture.of(bitmap)!!)
         val want = refs.first { it.name == name }.code
-        val got = GoogleManeuvers.match(mask, refs)
+        val got = GoogleManeuvers.match(mask, refs)?.code
         val own = refs.filter { it.code == want }.maxOf { GlyphMatcher.score(mask, it.shape) }
         val other = refs.filter { it.code != want }.maxBy { GlyphMatcher.score(mask, it.shape) }
         report.append("%-50s want=%-3s got=%-5s own=%.2f other=%.2f %s\n"

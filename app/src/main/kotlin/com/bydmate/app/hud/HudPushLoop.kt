@@ -93,7 +93,9 @@ class HudPushLoop(
         // slot (f8) shows the camera, f9 counts down to the camera, and the reference
         // arrow (f28) is suppressed so the HUD doesn't draw a stale maneuver arrow.
         val cameraActive = s.cameraAlert.isNotEmpty()
-        val baseIcon = HudIconLoader.iconFor(s.maneuverGaode) ?: s.maneuverPng
+        // BYDMate+: Google Maps' own picture is exact where our icons are not (a roundabout's exit).
+        val own = s.maneuverPng.takeIf { s.owner == NavGuidanceHub.Owner.GOOGLE_MAPS }
+        val baseIcon = own ?: HudIconLoader.iconFor(s.maneuverGaode) ?: s.maneuverPng
         val frame = HudProtobufBuilder.buildFrameSafe(
             maneuverGaode = s.maneuverGaode,
             distanceMeters = if (cameraActive && s.cameraDistanceMeters > 0) s.cameraDistanceMeters else s.distanceMeters,

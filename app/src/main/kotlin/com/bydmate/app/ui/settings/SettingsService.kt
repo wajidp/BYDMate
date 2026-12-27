@@ -788,7 +788,7 @@ internal fun HudCheckRow(onWayChosen: (Int) -> Unit) {
     val hint = when (val s = checkState) {
         HudCheck.State.Idle -> null
         HudCheck.State.Preparing -> stringResource(R.string.settings_hud_check_preparing)
-        is HudCheck.State.Step -> stringResource(R.string.settings_hud_check_step, s.number, HudCheck.STEPS)
+        is HudCheck.State.Step -> stringResource(R.string.settings_hud_check_step, s.number, hudCheck.stepCount /* BYDMate+ */)
         HudCheck.State.Restoring -> stringResource(R.string.settings_hud_check_restoring)
         HudCheck.State.Done -> stringResource(R.string.settings_hud_check_done)
         HudCheck.State.RouteStarted -> stringResource(R.string.settings_hud_check_route_started)

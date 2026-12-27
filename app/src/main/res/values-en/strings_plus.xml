@@ -53,4 +53,9 @@
     <string name="plus_nav_record_desc">Saves Google Maps\' and Vela\'s navigation notifications on this car for up to 30 minutes, including street names, to help fix wrong or missing turns. Nothing is uploaded.</string>
     <string name="plus_nav_samples">Saved samples: %1$d</string>
     <string name="plus_nav_samples_delete">Delete samples</string>
+    <string name="plus_nav_log_title">Turn log</string>
+    <string name="plus_nav_log_desc">Every Google Maps turn: its picture next to the one sent to the windshield. Kept only on this car, with street names. Entries: %1$d</string>
+    <string name="plus_nav_log_delete">Delete turn log</string>
+    <string name="plus_eta_test_title">ETA test on the windshield</string>
+    <string name="plus_eta_test_desc">Six test screens in a little over two minutes: the spot below the arrow, then the separate arrival time field. The car stands still, no route running. Take a photo of the glass for each, TEST 1 to TEST 6</string>
 </resources>

@@ -37,6 +37,7 @@ class DiagnosticUploadTest {
         "soc_target_dr[dev=1023 fid=873463848 tx=5]=50\n${DiagnosticUpload.END_MARKER}\n"
 
     @Before fun setUp() {
+        UploadRestoreGate.resetForTest() // the backup tests leave it closed
         server = MockWebServer().also { it.start() }
         context.getSharedPreferences(UploadSettings.FILE, Context.MODE_PRIVATE).edit().clear().commit()
         settings = UploadSettings(context).apply {

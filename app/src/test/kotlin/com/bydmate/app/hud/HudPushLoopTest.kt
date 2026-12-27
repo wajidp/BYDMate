@@ -61,6 +61,21 @@ class HudPushLoopTest {
         assertArrayEquals(expected, sink.events.single().second)
     }
 
+    /** BYDMate+ */
+    @Test fun `Google Maps' own picture is sent before ours, Vela's turn keeps ours`() {
+        fun iconFor(owner: NavGuidanceHub.Owner, picture: ByteArray?): ByteArray {
+            NavGuidanceHub.reset()
+            NavGuidanceHub.updateFromNavigator(owner, NavGuidance(maneuverGaode = 20, distanceMeters = 250, road = "A"), picture = picture, nowMs = 1000L)
+            return FakeSink().also { HudPushLoop(it, nowMsProvider = { 1000L }).tick(wasActive = false) }.events.single().second
+        }
+        fun frame(icon: ByteArray?) = HudProtobufBuilder.buildFrameSafe(20, 250, "A", null, 0, 0, icon, null)
+        HudIconLoader.init(org.robolectric.RuntimeEnvironment.getApplication())
+        val own = byteArrayOf(1, 2, 3)
+        assertArrayEquals(frame(own), iconFor(NavGuidanceHub.Owner.GOOGLE_MAPS, own))
+        assertArrayEquals(frame(HudIconLoader.iconFor(20)), iconFor(NavGuidanceHub.Owner.GOOGLE_MAPS, null))
+        assertArrayEquals(frame(HudIconLoader.iconFor(20)), iconFor(NavGuidanceHub.Owner.VELA, null))
+    }
+
     @Test fun `guidance end sends single clear frame`() {
         activeHub(nowMs = 1000L)
         val sink = FakeSink()

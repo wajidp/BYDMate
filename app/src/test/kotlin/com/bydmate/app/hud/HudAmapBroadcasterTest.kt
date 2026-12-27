@@ -147,6 +147,7 @@ class HudAmapBroadcasterTest {
     fun gaode_to_amap_icon_complete_mapping() {
         // Canonical AutoNavi NEW_ICON semantics (com.byd.amapservice m[] array)
         assertEquals(2, HudAmapBroadcaster.gaodeToAmapIcon(1))    // LEFT
+        (14..22).forEach { assertEquals(11, HudAmapBroadcaster.gaodeToAmapIcon(it)) } // BYDMate+: a roundabout with its way out
         assertEquals(3, HudAmapBroadcaster.gaodeToAmapIcon(2))    // RIGHT
         assertEquals(4, HudAmapBroadcaster.gaodeToAmapIcon(3))    // SLIGHT_LEFT
         assertEquals(5, HudAmapBroadcaster.gaodeToAmapIcon(4))    // SLIGHT_RIGHT
@@ -170,7 +171,6 @@ class HudAmapBroadcasterTest {
         assertEquals(9, HudAmapBroadcaster.gaodeToAmapIcon(0))    // unknown -> neutral STRAIGHT
         assertEquals(9, HudAmapBroadcaster.gaodeToAmapIcon(5))    // unmapped -> neutral STRAIGHT
         assertEquals(9, HudAmapBroadcaster.gaodeToAmapIcon(6))    // unmapped -> neutral STRAIGHT
-        assertEquals(9, HudAmapBroadcaster.gaodeToAmapIcon(14))   // unmapped -> neutral STRAIGHT
     }
 
     @Test

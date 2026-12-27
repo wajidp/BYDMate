@@ -53,4 +53,9 @@
     <string name="plus_nav_record_desc">Przez maksymalnie 30 minut zapisuje w tym aucie powiadomienia nawigacyjne Google Maps i Vela, razem z nazwami ulic, aby poprawić błędne lub brakujące manewry. Nic nie jest wysyłane.</string>
     <string name="plus_nav_samples">Zapisane próbki: %1$d</string>
     <string name="plus_nav_samples_delete">Usuń próbki</string>
+    <string name="plus_nav_log_title">Dziennik manewrów</string>
+    <string name="plus_nav_log_desc">Każdy manewr Google Maps: jego obrazek obok wysłanego na szybę. Przechowywany tylko w tym aucie, z nazwami ulic. Wpisy: %1$d</string>
+    <string name="plus_nav_log_delete">Usuń dziennik</string>
+    <string name="plus_eta_test_title">Test godziny przyjazdu na szybie</string>
+    <string name="plus_eta_test_desc">Sześć ekranów testowych w nieco ponad dwie minuty: miejsce pod strzałką i osobne pole godziny przyjazdu. Auto stoi, bez aktywnej trasy. Zrób zdjęcie każdego, od TEST 1 do TEST 6</string>
 </resources>

@@ -219,7 +219,7 @@ object NavGuidanceHub {
      *  navigator guides. */
     @Synchronized
     fun updateFromNavigator(
-        owner: Owner, data: NavGuidance, blank: Boolean = false, nowMs: Long = System.currentTimeMillis(),
+        owner: Owner, data: NavGuidance, blank: Boolean = false, picture: ByteArray? = null, nowMs: Long = System.currentTimeMillis(),
     ): Boolean {
         val held = snapshot(nowMs)
         if (held.active && held.owner != owner) return false
@@ -245,6 +245,7 @@ object NavGuidanceHub {
             lastUpdateMs = nowMs,
             maneuverSource = if (turn) owner.name.lowercase() else "",
             maneuverRaw = data.maneuverRaw,
+            maneuverPng = picture,
             owner = owner,
             blank = blank,
         )

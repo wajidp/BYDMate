@@ -5,7 +5,8 @@ import com.bydmate.app.navdata.NavManeuverCodes
 
 /** What one navigator notification means for the HUD. */
 sealed interface NavPost {
-    data class Guiding(val data: NavGuidance) : NavPost
+    /** [picture]: the navigator's own turn picture for the glass; null = our arrow for the code. */
+    class Guiding(val data: NavGuidance, val picture: ByteArray? = null) : NavPost
 
     /** A route is on, with no turn to show. */
     data object Blank : NavPost
