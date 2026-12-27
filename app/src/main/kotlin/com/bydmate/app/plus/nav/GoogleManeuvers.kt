@@ -43,6 +43,7 @@ class GoogleManeuvers(private val load: (pkg: String) -> Loaded?) {
 
     companion object {
         const val GRID = 24
+        const val MIRRORED = " mirrored"
         private const val SAMPLES = 6
         private const val RENDER_PX = 192
         private const val MIN_ALPHA = 24
@@ -163,13 +164,25 @@ class GoogleManeuvers(private val load: (pkg: String) -> Loaded?) {
                 val svg = id(name, "raw")?.let { runCatching { small(res, it) }.getOrNull() }
                 if (svg == null) emptyList() else listOfNotNull(
                     reference(name, codes.first) { MapsSvg.draw(svg, it) },
-                    reference("$name mirrored", codes.second) {
+                    reference("$name$MIRRORED", codes.second) {
                         it.scale(-1f, 1f, RENDER_PX / 2f, 0f)
                         MapsSvg.draw(svg, it)
                     },
                 )
             }
         }
+
+        /** One of the raw pictures as Maps draws it, mirrored when [name] says so; null when there is none. */
+        @Suppress("DiscouragedApi")
+        internal fun picture(res: Resources, pkg: String, name: String): Bitmap? = runCatching {
+            val id = res.getIdentifier(name.removeSuffix(MIRRORED), "raw", pkg).takeIf { it != 0 } ?: return null
+            val svg = small(res, id) ?: return null
+            Bitmap.createBitmap(RENDER_PX, RENDER_PX, Bitmap.Config.ARGB_8888).also { bitmap ->
+                val canvas = Canvas(bitmap)
+                if (name.endsWith(MIRRORED)) canvas.scale(-1f, 1f, RENDER_PX / 2f, 0f)
+                MapsSvg.draw(svg, canvas)
+            }
+        }.getOrNull()
 
         /** Maps' own are under 1 KB; anything large is not one of them. */
         private fun small(res: Resources, id: Int): String? = res.openRawResource(id).use { file ->

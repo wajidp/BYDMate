@@ -58,4 +58,6 @@
     <string name="plus_nav_log_delete">Delete turn log</string>
     <string name="plus_eta_test_title">ETA test on the windshield</string>
     <string name="plus_eta_test_desc">Six test screens in a little over two minutes: the spot below the arrow, then the separate arrival time field. The car stands still, no route running. Take a photo of the glass for each, TEST 1 to TEST 6</string>
+    <string name="plus_turn_test_title">Turn arrow test on the windshield</string>
+    <string name="plus_turn_test_desc">24 turns, 6 seconds each, about two and a half minutes. The street line names the turn, and the arrow should match it. The car stands still, no route running. Best filmed as a video of the glass</string>
 </resources>

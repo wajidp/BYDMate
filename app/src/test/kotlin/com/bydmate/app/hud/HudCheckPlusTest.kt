@@ -94,6 +94,23 @@ class HudCheckPlusTest {
         assertFalse(s.controller.armingPaused)
     }
 
+    @Test fun `a BYDMate+ screen shows its own turn for its own time`() = runTest {
+        val frames = mutableListOf<ByteArray>()
+        val s = setup()
+        s.controller.setMode(HudController.MODE_GLASS_ONLY)
+        every { s.bridge.fireEvent(HudSomeIpBridge.TOPIC_NAVI, capture(frames)) } returns 0
+        s.check.plusScreens = listOf(
+            HudTestScreen(101, "1 LEFT", turn = 1, picture = byteArrayOf(7), shownMs = 6_000L),
+            HudTestScreen(102, "2 ROUND EXIT 2", turn = 26, shownMs = 6_000L),
+        )
+        s.check.run()
+        val left = HudProtobufBuilder.buildFrameSafe(1, 101, "1 LEFT", null, 0, 0, byteArrayOf(7), null)
+        val exit = HudProtobufBuilder.buildFrameSafe(26, 102, "2 ROUND EXIT 2", null, 0, 0, HudIconLoader.iconFor(26), null)
+        assertEquals(20 + 20 + 3, frames.size)
+        assertTrue(frames.take(20).all { it.contentEquals(left) })
+        assertTrue(frames.drop(21).take(20).all { it.contentEquals(exit) })
+    }
+
     @Test fun `BYDMate+ screens raise the status only as the chosen way does, and put it back`() = runTest {
         val s = setup()
         s.controller.setMode(HudController.MODE_NAVI_STATUS)

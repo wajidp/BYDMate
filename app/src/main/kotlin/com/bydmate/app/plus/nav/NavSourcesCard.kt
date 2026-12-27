@@ -99,5 +99,6 @@ internal fun NavSourcesCard() {
         }
     }
     NavTurnLogRows()
+    HudTurnTestRow()
     HudEtaTestRow()
 }

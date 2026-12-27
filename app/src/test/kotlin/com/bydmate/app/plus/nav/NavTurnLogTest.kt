@@ -94,6 +94,17 @@ class NavTurnLogTest {
         assertTrue(runCatching { URL(url).readText() }.isFailure)
     }
 
+    @Test fun `closed at the very end of a download it does not throw`() {
+        add()
+        repeat(200) {
+            var url = ""
+            val session = NavTurnLogSession(log, { "127.0.0.1" }) { u, _ -> url = u ?: url }
+            session.start()
+            URL(url).readText()
+            session.close()
+        }
+    }
+
     @Test fun `without Wi-Fi or rows it says so, and closed early nothing is served`() {
         val shown = mutableListOf<Pair<String?, Int>>()
         NavTurnLogSession(log, { null }) { u, t -> shown += u to t }.start()

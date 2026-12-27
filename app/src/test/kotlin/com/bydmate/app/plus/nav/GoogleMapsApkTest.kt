@@ -85,6 +85,22 @@ class GoogleMapsApkTest {
         finish("maps-apk.txt")
     }
 
+    @Test fun `the parked turn test shows every turn as it is named`() {
+        assumeTrue(File(System.getenv("MAPS_APK").orEmpty()).isFile)
+        val screens = HudTurnTest.screens(
+            picture = { GoogleManeuvers.picture(res, pkg, it) },
+            read = { bitmap -> GoogleManeuvers.match(GoogleManeuvers.shape(bitmap.argb(), bitmap.width, bitmap.height)!!, refs)?.code },
+        )
+        val dir = File("build/hud-turns").apply { mkdirs() }
+        HudTurnTest.TURNS.zip(screens).forEach { (turn, screen) ->
+            assertEquals(turn.name, turn.code, screen.turn)
+            assertEquals(turn.name, turn.picture != null, screen.picture != null)
+            val png = screen.picture ?: File("src/main/assets/navi").listFiles()!!
+                .first { it.name.removePrefix("0x").removeSuffix(".png").toIntOrNull(16) == screen.turn }.readBytes()
+            dir.resolve("%02d.png".format(screen.distanceMeters - 100)).writeBytes(png) // to look at
+        }
+    }
+
     @Test fun `the same pictures drawn by another program`() {
         val dir = File(System.getenv("MAPS_PNG").orEmpty())
         assumeTrue(System.getenv("MAPS_PNG") != null && dir.isDirectory)

@@ -58,4 +58,6 @@
     <string name="plus_nav_log_delete">Borrar registro</string>
     <string name="plus_eta_test_title">Prueba de hora de llegada en el parabrisas</string>
     <string name="plus_eta_test_desc">Seis pantallas de prueba en algo más de dos minutos: el espacio bajo la flecha y el campo propio de hora de llegada. Coche parado, sin ruta activa. Fotografía cada una, de TEST 1 a TEST 6</string>
+    <string name="plus_turn_test_title">Prueba de flechas en el parabrisas</string>
+    <string name="plus_turn_test_desc">24 giros de 6 segundos, unos dos minutos y medio. La línea de la calle nombra el giro y la flecha debe coincidir. Coche parado, sin ruta activa. Lo mejor es grabar el cristal en vídeo</string>
 </resources>

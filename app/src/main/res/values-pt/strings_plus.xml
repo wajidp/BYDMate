@@ -58,4 +58,6 @@
     <string name="plus_nav_log_delete">Apagar registo</string>
     <string name="plus_eta_test_title">Teste da hora de chegada no para-brisas</string>
     <string name="plus_eta_test_desc">Seis ecrãs de teste em pouco mais de dois minutos: o espaço abaixo da seta e o campo próprio da hora de chegada. Carro parado, sem rota ativa. Fotografe cada um, de TEST 1 a TEST 6</string>
+    <string name="plus_turn_test_title">Teste das setas no para-brisas</string>
+    <string name="plus_turn_test_desc">24 manobras, 6 segundos cada, cerca de dois minutos e meio. A linha da rua indica a manobra e a seta deve corresponder. Carro parado, sem rota ativa. O melhor é filmar o vidro</string>
 </resources>

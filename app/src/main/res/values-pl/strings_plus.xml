@@ -58,4 +58,6 @@
     <string name="plus_nav_log_delete">Usuń dziennik</string>
     <string name="plus_eta_test_title">Test godziny przyjazdu na szybie</string>
     <string name="plus_eta_test_desc">Sześć ekranów testowych w nieco ponad dwie minuty: miejsce pod strzałką i osobne pole godziny przyjazdu. Auto stoi, bez aktywnej trasy. Zrób zdjęcie każdego, od TEST 1 do TEST 6</string>
+    <string name="plus_turn_test_title">Test strzałek na szybie</string>
+    <string name="plus_turn_test_desc">24 manewry po 6 sekund, około dwóch i pół minuty. Wiersz ulicy podaje nazwę manewru, a strzałka powinna do niej pasować. Auto stoi, bez aktywnej trasy. Najlepiej nagrać szybę na wideo</string>
 </resources>

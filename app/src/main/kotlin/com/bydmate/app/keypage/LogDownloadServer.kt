@@ -152,7 +152,8 @@ class LogDownloadServer(
         if (!ended.compareAndSet(false, true)) return
         running.set(false)
         KeyPageHttp.closeQuietly(serverSocket)
-        val openSockets = activeSockets.toList()
+        // BYDMate+: toList() throws when the only socket leaves between its size and its iterator.
+        val openSockets = ArrayList(activeSockets)
         activeSockets.clear()
         for (s in openSockets) KeyPageHttp.closeQuietly(s)
         timer?.shutdownNow()

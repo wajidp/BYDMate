@@ -346,14 +346,17 @@ class HudCheck @Inject constructor(
         run: Run, step: Int, marker: Int, road: String, recheck: Boolean, screen: HudTestScreen? = null,
     ): Map<Int, Int> {
         val rcs = sortedMapOf<Int, Int>()
+        // BYDMate+: a screen brings its own turn, picture and time.
         val frame = HudProtobufBuilder.buildFrameSafe(
-            maneuverGaode = GAODE_TURN, distanceMeters = marker, road = road, etaString = screen?.eta,
-            totalDistMeters = 0, speedLimit = screen?.limit ?: 0, maneuverIconPng = HudIconLoader.iconFor(GAODE_TURN),
+            maneuverGaode = screen?.turn ?: GAODE_TURN, distanceMeters = marker, road = road, etaString = screen?.eta,
+            totalDistMeters = 0, speedLimit = screen?.limit ?: 0,
+            maneuverIconPng = screen?.picture ?: HudIconLoader.iconFor(screen?.turn ?: GAODE_TURN),
             speedSignPng = screen?.sign,
         )
+        val shownMs = screen?.shownMs ?: stepMs // BYDMate+
         var elapsedMs = 0L
         var sinceCheckMs = 0L
-        while (elapsedMs < stepMs) {
+        while (elapsedMs < shownMs) {
             watchGuidance(step)
             run.sink?.let { sink ->
                 val rc = runCatching { sink.fireEvent(HudSomeIpBridge.TOPIC_NAVI, frame) }.getOrDefault(HudSomeIpBridge.THREW)

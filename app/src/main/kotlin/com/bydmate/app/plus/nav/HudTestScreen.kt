@@ -5,12 +5,17 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import com.bydmate.app.hud.HudSpeedSign
+import com.bydmate.app.navdata.NavManeuverCodes
 
-/** BYDMate+: one screen of the parked ETA test. [sign] goes to the speed sign's spot (f7), [eta] to
+/** BYDMate+: one screen of a parked HUD test: a [turn] with its [picture] (null = our own icon).
+ *  [shownMs] null = as long as the check's steps; not under
+ *  6 s, the raised status is looked at every 5 s of a screen. [sign] goes to the speed sign's spot (f7), [eta] to
  *  the arrival time's own field (f26), [limit] is the number a real route sends with its sign (f11).
  *  [road] and [distanceMeters] tell the screens apart on a photo. */
+@Suppress("LongParameterList") // the frame's own fields
 class HudTestScreen(
     val distanceMeters: Int, val road: String, val sign: ByteArray? = null, val limit: Int = 0, val eta: String? = null,
+    val turn: Int = NavManeuverCodes.GAODE_RIGHT, val picture: ByteArray? = null, val shownMs: Long? = null,
 )
 
 /** What the glass can show of an arrival time apart from the street line. */
