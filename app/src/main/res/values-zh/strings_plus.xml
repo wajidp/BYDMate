@@ -57,7 +57,13 @@
     <string name="plus_nav_log_desc">Google 地图的每次转向：原图与发送到挡风玻璃的图标对照。仅保存在本车，包含街道名称。条目：%1$d</string>
     <string name="plus_nav_log_delete">删除转向记录</string>
     <string name="plus_eta_test_title">挡风玻璃到达时间测试</string>
-    <string name="plus_eta_test_desc">六个测试画面，两分钟多一点：箭头下方的位置，以及单独的到达时间字段。请停车且不要运行导航路线。请为 TEST 1 到 TEST 6 分别拍照</string>
+    <string name="plus_eta_test_desc">六个带时间的画面：箭头下方的位置，然后是单独的到达时间字段。每个都会停留到您回答为止。请停车且不要运行导航路线</string>
     <string name="plus_turn_test_title">挡风玻璃转向箭头测试</string>
-    <string name="plus_turn_test_desc">24 个转向，每个 6 秒，约两分半钟。街道栏显示转向名称，箭头应与其一致。请停车且不要运行导航路线。建议对着玻璃录像</string>
+    <string name="plus_turn_test_desc">24 个转向，每个都会停留到您回答为止。车机屏幕显示应看到的内容。请停车且不要运行导航路线</string>
+    <string name="plus_hud_test_question">挡风玻璃上显示的一样吗？</string>
+    <string name="plus_hud_test_correct">正确</string>
+    <string name="plus_hud_test_wrong">错误</string>
+    <string name="plus_hud_test_nothing">无显示</string>
+    <string name="plus_hud_test_stop">停止</string>
+    <string name="plus_hud_test_result">上次结果，方式 %1$d (%5$s)。正确：%2$s。错误：%3$s。无显示：%4$s</string>
 </resources>

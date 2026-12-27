@@ -129,6 +129,7 @@ class HudCheck @Inject constructor(
         var startRc = "none"
         var canShown = false
         var sinceSpeedMs = 0L
+        var plusArmed = false // BYDMate+
         /** Step 4's services with their start rc, in start order; the restore stops each. */
         val lmcnServices = LinkedHashMap<Long, Int>()
         var lmcnRouteId = 0L
@@ -139,6 +140,11 @@ class HudCheck @Inject constructor(
         if (job?.isActive == true) return
         plusScreens = screens // BYDMate+
         job = scope.launch { run() }
+    }
+
+    /** BYDMate+: waits for the end of the run that shows [screens]; at once when another one runs. */
+    internal suspend fun joinPlus(screens: List<HudTestScreen>) {
+        if (plusScreens === screens) job?.join()
     }
 
     internal suspend fun run() {
@@ -296,9 +302,12 @@ class HudCheck @Inject constructor(
             watchSpeed(run, 1, SPEED_LOOK_MS)
         }
         plusScreens.forEachIndexed { i, screen ->
-            _state.value = State.Step(i + 1)
+            if (screen.done()) return@forEachIndexed
             watchGuidance(i + 1)
-            if (raised && i == 0) run.arming.traceArm("probe-arm", run.arming.arm())
+            // A screen may be answered before frames() looks at the status: it is looked at before each.
+            if (raised) if (run.plusArmed) recheck(run) else run.arming.traceArm("probe-arm", run.arming.arm().also { run.plusArmed = true })
+            // Only now: the owner is asked about a screen once nothing holds it back from the glass.
+            _state.value = State.Step(i + 1)
             val rcs = frames(run, i + 1, screen.distanceMeters, screen.road, recheck = raised, screen = screen)
             logSomeIpStep(i + 1, raised, run.startRc, rcs, screen.distanceMeters)
             // What the glass may hold on to must not pass for the next screen's.
@@ -356,7 +365,7 @@ class HudCheck @Inject constructor(
         val shownMs = screen?.shownMs ?: stepMs // BYDMate+
         var elapsedMs = 0L
         var sinceCheckMs = 0L
-        while (elapsedMs < shownMs) {
+        while (elapsedMs < shownMs && screen?.done?.invoke() != true) { // BYDMate+: done
             watchGuidance(step)
             run.sink?.let { sink ->
                 val rc = runCatching { sink.fireEvent(HudSomeIpBridge.TOPIC_NAVI, frame) }.getOrDefault(HudSomeIpBridge.THREW)

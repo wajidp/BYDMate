@@ -33,16 +33,21 @@ class HudCheckPlusTest {
 
     private class Setup(
         val check: HudCheck, val controller: HudController, val bridge: HudSomeIpBridge, val calls: List<String>,
-    )
+        val state: MutableMap<Pair<Int, Int>, Int>,
+    ) {
+        var onWrite: () -> Unit = {}
+    }
 
     /** The car at rest, HUD layout 1, no navigation; every write lands in [Setup.calls]. */
     private fun setup(guided: Boolean = false, gateway: Boolean = true, speed: () -> Int = { 0 }): Setup {
+        var made: Setup? = null
         val state = mutableMapOf(HudArming.NAVI to 4, HudArming.SCREEN to 1)
         val calls = mutableListOf<String>()
         val helper = mockk<HelperClient>(relaxed = true)
         coEvery { helper.readBatch(any()) } answers { firstArg<List<BatchReadItem>>().map { 0 to (state[it.dev to it.fid] ?: 0) } }
         coEvery { helper.writeStatus(any(), any(), any(), any()) } answers {
             calls += "set ${arg<Int>(0)}/${arg<Int>(1)}=${arg<Int>(2)}"
+            made?.onWrite?.invoke()
             state[arg<Int>(0) to arg<Int>(1)] = arg(2)
             1
         }
@@ -69,7 +74,7 @@ class HudCheckPlusTest {
             speedKmh = { speed() }
             log = {}
         }
-        return Setup(check, controller, bridge, calls)
+        return Setup(check, controller, bridge, calls, state).also { made = it }
     }
 
     private val screens = listOf(HudTestScreen(111, "TEST 1", sign = byteArrayOf(1), limit = 80), HudTestScreen(222, "TEST 2", eta = "18:42"))
@@ -100,8 +105,8 @@ class HudCheckPlusTest {
         s.controller.setMode(HudController.MODE_GLASS_ONLY)
         every { s.bridge.fireEvent(HudSomeIpBridge.TOPIC_NAVI, capture(frames)) } returns 0
         s.check.plusScreens = listOf(
-            HudTestScreen(101, "1 LEFT", turn = 1, picture = byteArrayOf(7), shownMs = 6_000L),
-            HudTestScreen(102, "2 ROUND EXIT 2", turn = 26, shownMs = 6_000L),
+            HudTestScreen(101, "1 LEFT", turn = 1, picture = byteArrayOf(7)).apply { shownMs = 6_000L },
+            HudTestScreen(102, "2 ROUND EXIT 2", turn = 26).apply { shownMs = 6_000L },
         )
         s.check.run()
         val left = HudProtobufBuilder.buildFrameSafe(1, 101, "1 LEFT", null, 0, 0, byteArrayOf(7), null)
@@ -109,6 +114,46 @@ class HudCheckPlusTest {
         assertEquals(20 + 20 + 3, frames.size)
         assertTrue(frames.take(20).all { it.contentEquals(left) })
         assertTrue(frames.drop(21).take(20).all { it.contentEquals(exit) })
+    }
+
+    @Test fun `a screen stays until it is done, and one done already is passed over`() = runTest {
+        val frames = mutableListOf<ByteArray>()
+        val s = setup()
+        s.controller.setMode(HudController.MODE_GLASS_ONLY)
+        every { s.bridge.fireEvent(HudSomeIpBridge.TOPIC_NAVI, capture(frames)) } returns 0
+        s.check.plusScreens = List(3) { HudTestScreen(101 + it, "$it") }
+        s.check.plusScreens.forEach { it.shownMs = 180_000L }
+        s.check.plusScreens[0].done = { frames.size >= 100 }
+        s.check.plusScreens[1].done = { true }
+        s.check.plusScreens[2].done = { frames.size >= 111 }
+        s.check.run()
+        assertEquals("100 frames and a clear one, 10 and a clear one, the last clear one", 100 + 1 + 10 + 1 + 1, frames.size)
+        assertEquals(HudCheck.State.Done, s.check.state.value)
+    }
+
+    @Test fun `a status that dropped is up again for the next screen, however short the screens`() = runTest {
+        val s = setup()
+        s.controller.setMode(HudController.MODE_NAVI_STATUS)
+        var shown = 0
+        s.check.plusScreens = List(2) { i -> HudTestScreen(101 + i, "$i") }
+        s.check.plusScreens.forEach { screen -> screen.done = { false }; screen.shownMs = 600L }
+        every { s.bridge.fireEvent(HudSomeIpBridge.TOPIC_NAVI, any()) } answers {
+            if (++shown == 2) s.state[HudArming.NAVI] = 4
+            0
+        }
+        s.check.run()
+        assertEquals("raised, and raised again", 2, s.calls.count { it == "sdk 2" })
+        assertEquals("sdk 4", s.calls.last { it.startsWith("sdk") })
+    }
+
+    @Test fun `a screen is asked about only once the status is up`() = runTest {
+        val s = setup()
+        s.controller.setMode(HudController.MODE_NAVI_STATUS)
+        val stepAtWrite = mutableListOf<HudCheck.State>()
+        s.onWrite = { stepAtWrite += s.check.state.value }
+        s.check.plusScreens = screens
+        s.check.run()
+        assertEquals(setOf(HudCheck.State.Preparing, HudCheck.State.Restoring), stepAtWrite.toSet())
     }
 
     @Test fun `BYDMate+ screens raise the status only as the chosen way does, and put it back`() = runTest {

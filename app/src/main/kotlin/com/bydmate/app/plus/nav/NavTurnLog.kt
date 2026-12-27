@@ -35,10 +35,23 @@ class NavTurnLog(
         val glass = guiding?.let { it.picture ?: ours(code) }
         val read = from.seen?.let { "%s %.2f, next %.2f".format(Locale.US, it.name, it.score, it.other) } ?: "-"
         val cells = listOf(
-            SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(from.atMs)),
+            time(from.atMs),
             image(drawn), image(glass), "$code", escape(guiding?.data?.maneuverRaw ?: state(post)), escape(read),
             escape(from.title), escape(from.text),
         )
+        write(cells)
+    }
+
+    /** The answers of a parked test, a row of its own. */
+    @Synchronized
+    internal fun note(title: String, result: HudTestResult) {
+        val said = HudTestSession.Answer.entries.joinToString("; ") { "${it.name.lowercase()}: ${result.numbers(it)}" }
+        write(listOf(time(System.currentTimeMillis()), "-", "-", "-", "-", "-", escape(title), escape("HUD method ${result.way}, ${result.answered}; $said")))
+    }
+
+    private fun time(ms: Long) = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(ms))
+
+    private fun write(cells: List<String>) {
         dir.mkdirs()
         if (now.length() > maxBytes) {
             before.delete()

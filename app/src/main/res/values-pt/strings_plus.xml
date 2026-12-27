@@ -57,7 +57,13 @@
     <string name="plus_nav_log_desc">Cada manobra do Google Maps: a imagem original ao lado da enviada para o para-brisas. Guardado apenas neste carro, com nomes de ruas. Entradas: %1$d</string>
     <string name="plus_nav_log_delete">Apagar registo</string>
     <string name="plus_eta_test_title">Teste da hora de chegada no para-brisas</string>
-    <string name="plus_eta_test_desc">Seis ecrãs de teste em pouco mais de dois minutos: o espaço abaixo da seta e o campo próprio da hora de chegada. Carro parado, sem rota ativa. Fotografe cada um, de TEST 1 a TEST 6</string>
+    <string name="plus_eta_test_desc">Seis ecrãs com uma hora: o espaço abaixo da seta e depois o campo próprio da hora de chegada. Cada um fica até responder. Carro parado, sem rota ativa</string>
     <string name="plus_turn_test_title">Teste das setas no para-brisas</string>
-    <string name="plus_turn_test_desc">24 manobras, 6 segundos cada, cerca de dois minutos e meio. A linha da rua indica a manobra e a seta deve corresponder. Carro parado, sem rota ativa. O melhor é filmar o vidro</string>
+    <string name="plus_turn_test_desc">24 manobras, cada uma fica no para-brisas até responder. O ecrã do carro mostra o que deve ver. Carro parado, sem rota ativa</string>
+    <string name="plus_hud_test_question">O para-brisas mostra o mesmo?</string>
+    <string name="plus_hud_test_correct">Certo</string>
+    <string name="plus_hud_test_wrong">Errado</string>
+    <string name="plus_hud_test_nothing">Nada</string>
+    <string name="plus_hud_test_stop">Parar</string>
+    <string name="plus_hud_test_result">Último resultado, método %1$d (%5$s). Certo: %2$s. Errado: %3$s. Nada: %4$s</string>
 </resources>

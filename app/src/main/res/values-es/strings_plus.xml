@@ -57,7 +57,13 @@
     <string name="plus_nav_log_desc">Cada giro de Google Maps: su imagen junto a la enviada al parabrisas. Se guarda solo en este coche, con nombres de calles. Entradas: %1$d</string>
     <string name="plus_nav_log_delete">Borrar registro</string>
     <string name="plus_eta_test_title">Prueba de hora de llegada en el parabrisas</string>
-    <string name="plus_eta_test_desc">Seis pantallas de prueba en algo más de dos minutos: el espacio bajo la flecha y el campo propio de hora de llegada. Coche parado, sin ruta activa. Fotografía cada una, de TEST 1 a TEST 6</string>
+    <string name="plus_eta_test_desc">Seis pantallas con una hora: el espacio bajo la flecha y luego el campo propio de hora de llegada. Cada una queda hasta que respondas. Coche parado, sin ruta activa</string>
     <string name="plus_turn_test_title">Prueba de flechas en el parabrisas</string>
-    <string name="plus_turn_test_desc">24 giros de 6 segundos, unos dos minutos y medio. La línea de la calle nombra el giro y la flecha debe coincidir. Coche parado, sin ruta activa. Lo mejor es grabar el cristal en vídeo</string>
+    <string name="plus_turn_test_desc">24 giros, cada uno queda en el parabrisas hasta que respondas. La pantalla del coche muestra lo que deberías ver. Coche parado, sin ruta activa</string>
+    <string name="plus_hud_test_question">¿El parabrisas muestra lo mismo?</string>
+    <string name="plus_hud_test_correct">Correcto</string>
+    <string name="plus_hud_test_wrong">Mal</string>
+    <string name="plus_hud_test_nothing">Nada</string>
+    <string name="plus_hud_test_stop">Parar</string>
+    <string name="plus_hud_test_result">Último resultado, método %1$d (%5$s). Correcto: %2$s. Mal: %3$s. Nada: %4$s</string>
 </resources>

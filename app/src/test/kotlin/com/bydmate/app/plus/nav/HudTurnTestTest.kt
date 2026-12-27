@@ -27,7 +27,6 @@ class HudTurnTestTest {
         assertEquals("Maps' picture is missing, and the glass says so", "1 LEFT (OWN ICON)", screens.first().road)
         assertEquals("never had one", "20 ROUND EXIT 1", screens[19].road)
         assertEquals((101..100 + screens.size).toList(), screens.map { it.distanceMeters })
-        assertTrue(screens.all { it.shownMs == 6_000L })
     }
 
     @Test fun `without Maps every turn has an icon of ours`() {

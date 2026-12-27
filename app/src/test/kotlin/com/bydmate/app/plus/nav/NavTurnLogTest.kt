@@ -59,6 +59,12 @@ class NavTurnLogTest {
         assertTrue("no turn to show" in page() && "not understood" in page())
     }
 
+    @Test fun `the answers of a parked test are a row`() {
+        log.note("Parked test: turns", HudTestResult(2, "CWN-"))
+        assertEquals(1, log.count())
+        assertTrue("HUD method 2, 3/4; correct: 1; wrong: 2; nothing: 3" in page())
+    }
+
     @Test fun `words cannot break the page`() {
         add(text = "<script>x</script>\n& Sons")
         assertFalse("<script>" in page())

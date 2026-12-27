@@ -57,7 +57,13 @@
     <string name="plus_nav_log_desc">Кожны паварот Google Maps: яго малюнак і той, што пайшоў на шкло. Захоўваецца толькі на гэтай машыне, з назвамі вуліц. Запісаў: %1$d</string>
     <string name="plus_nav_log_delete">Выдаліць журнал</string>
     <string name="plus_eta_test_title">Праверка часу прыбыцця на шкле</string>
-    <string name="plus_eta_test_desc">Шэсць тэставых экранаў, крыху больш за дзве хвіліны: месца пад стрэлкай і асобнае поле часу. Машына стаіць, маршрут не запушчаны. Сфатаграфуйце шкло на кожным: TEST 1…TEST 6</string>
+    <string name="plus_eta_test_desc">Шэсць экранаў з часам: месца пад стрэлкай, потым асобнае поле часу прыбыцця. Кожны застаецца да вашага адказу. Машына стаіць, маршрут не запушчаны</string>
     <string name="plus_turn_test_title">Праверка стрэлак на шкле</string>
-    <string name="plus_turn_test_desc">24 павароты па 6 секунд, каля дзвюх з паловай хвілін. Назва павароту стаіць у радку вуліцы: стрэлка павінна ёй адпавядаць. Машына стаіць, маршрут не запушчаны. Зручней зняць шкло на відэа</string>
+    <string name="plus_turn_test_desc">24 павароты, кожны застаецца на шкле да вашага адказу. Экран машыны паказвае, што павінна быць відаць. Машына стаіць, маршрут не запушчаны</string>
+    <string name="plus_hud_test_question">На шкле відаць тое ж самае?</string>
+    <string name="plus_hud_test_correct">Правільна</string>
+    <string name="plus_hud_test_wrong">Няправільна</string>
+    <string name="plus_hud_test_nothing">Пуста</string>
+    <string name="plus_hud_test_stop">Спыніць</string>
+    <string name="plus_hud_test_result">Апошні вынік, спосаб %1$d (%5$s). Правільна: %2$s. Няправільна: %3$s. Пуста: %4$s</string>
 </resources>

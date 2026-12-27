@@ -7,7 +7,6 @@ import com.bydmate.app.navdata.NavManeuverCodes
 /** Every turn on the glass of a parked car, its name in the street line. A picture of the Maps app
  *  installed here takes the same way as on a route: read, then drawn for the glass. */
 internal object HudTurnTest {
-    private const val SHOWN_MS = 6_000L
     private const val FIRST_METERS = 100
     private const val OWN_ICON = "(OWN ICON)"
 
@@ -65,7 +64,6 @@ internal object HudTurnTest {
             road = "${i + 1} ${turn.name}$own",
             turn = code ?: 0,
             picture = if (code == null) null else drawn?.let { runCatching { GlassPicture.of(it) }.getOrNull() },
-            shownMs = SHOWN_MS,
         )
     }
 }

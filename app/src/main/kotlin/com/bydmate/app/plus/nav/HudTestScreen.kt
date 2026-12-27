@@ -8,15 +8,19 @@ import com.bydmate.app.hud.HudSpeedSign
 import com.bydmate.app.navdata.NavManeuverCodes
 
 /** BYDMate+: one screen of a parked HUD test: a [turn] with its [picture] (null = our own icon).
- *  [shownMs] null = as long as the check's steps; not under
- *  6 s, the raised status is looked at every 5 s of a screen. [sign] goes to the speed sign's spot (f7), [eta] to
+ *  [sign] goes to the speed sign's spot (f7), [eta] to
  *  the arrival time's own field (f26), [limit] is the number a real route sends with its sign (f11).
- *  [road] and [distanceMeters] tell the screens apart on a photo. */
+ *  [road] and [distanceMeters] tell the screens apart. */
 @Suppress("LongParameterList") // the frame's own fields
 class HudTestScreen(
     val distanceMeters: Int, val road: String, val sign: ByteArray? = null, val limit: Int = 0, val eta: String? = null,
-    val turn: Int = NavManeuverCodes.GAODE_RIGHT, val picture: ByteArray? = null, val shownMs: Long? = null,
-)
+    val turn: Int = NavManeuverCodes.GAODE_RIGHT, val picture: ByteArray? = null,
+) {
+    /** The longest it stays; null = as long as the check's steps. */
+    var shownMs: Long? = null
+    /** Looked at between two frames: true ends the screen, or passes over it. */
+    @Volatile var done: () -> Boolean = { false }
+}
 
 /** What the glass can show of an arrival time apart from the street line. */
 internal object HudEtaTest {
@@ -34,6 +38,8 @@ internal object HudEtaTest {
         HudTestScreen(555, "TEST 5", sign = text(SIDE, "18:45"), limit = LIMIT),
         HudTestScreen(666, "TEST 6", eta = "18:46"),
     )
+
+    fun text(time: String): ByteArray = text(SIDE * 2, time)
 
     /** White [lines] on nothing, as large as [width] x [SIDE] lets them be. */
     internal fun text(width: Int, vararg lines: String): ByteArray {

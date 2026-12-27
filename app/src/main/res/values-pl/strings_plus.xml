@@ -57,7 +57,13 @@
     <string name="plus_nav_log_desc">Każdy manewr Google Maps: jego obrazek obok wysłanego na szybę. Przechowywany tylko w tym aucie, z nazwami ulic. Wpisy: %1$d</string>
     <string name="plus_nav_log_delete">Usuń dziennik</string>
     <string name="plus_eta_test_title">Test godziny przyjazdu na szybie</string>
-    <string name="plus_eta_test_desc">Sześć ekranów testowych w nieco ponad dwie minuty: miejsce pod strzałką i osobne pole godziny przyjazdu. Auto stoi, bez aktywnej trasy. Zrób zdjęcie każdego, od TEST 1 do TEST 6</string>
+    <string name="plus_eta_test_desc">Sześć ekranów z godziną: miejsce pod strzałką, potem osobne pole godziny przyjazdu. Każdy zostaje do Twojej odpowiedzi. Auto stoi, bez aktywnej trasy</string>
     <string name="plus_turn_test_title">Test strzałek na szybie</string>
-    <string name="plus_turn_test_desc">24 manewry po 6 sekund, około dwóch i pół minuty. Wiersz ulicy podaje nazwę manewru, a strzałka powinna do niej pasować. Auto stoi, bez aktywnej trasy. Najlepiej nagrać szybę na wideo</string>
+    <string name="plus_turn_test_desc">24 manewry, każdy zostaje na szybie do Twojej odpowiedzi. Ekran auta pokazuje, co powinno być widać. Auto stoi, bez aktywnej trasy</string>
+    <string name="plus_hud_test_question">Czy szyba pokazuje to samo?</string>
+    <string name="plus_hud_test_correct">Dobrze</string>
+    <string name="plus_hud_test_wrong">Źle</string>
+    <string name="plus_hud_test_nothing">Nic</string>
+    <string name="plus_hud_test_stop">Zatrzymaj</string>
+    <string name="plus_hud_test_result">Ostatni wynik, sposób %1$d (%5$s). Dobrze: %2$s. Źle: %3$s. Nic: %4$s</string>
 </resources>

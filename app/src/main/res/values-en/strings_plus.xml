@@ -57,7 +57,13 @@
     <string name="plus_nav_log_desc">Every Google Maps turn: its picture next to the one sent to the windshield. Kept only on this car, with street names. Entries: %1$d</string>
     <string name="plus_nav_log_delete">Delete turn log</string>
     <string name="plus_eta_test_title">ETA test on the windshield</string>
-    <string name="plus_eta_test_desc">Six test screens in a little over two minutes: the spot below the arrow, then the separate arrival time field. The car stands still, no route running. Take a photo of the glass for each, TEST 1 to TEST 6</string>
+    <string name="plus_eta_test_desc">Six screens with a time: the spot below the arrow, then the separate arrival time field. Each stays until you answer. The car stands still, no route running</string>
     <string name="plus_turn_test_title">Turn arrow test on the windshield</string>
-    <string name="plus_turn_test_desc">24 turns, 6 seconds each, about two and a half minutes. The street line names the turn, and the arrow should match it. The car stands still, no route running. Best filmed as a video of the glass</string>
+    <string name="plus_turn_test_desc">24 turns, each stays on the windshield until you answer. The car\'s screen shows what you should see. The car stands still, no route running</string>
+    <string name="plus_hud_test_question">Does the windshield show the same?</string>
+    <string name="plus_hud_test_correct">Correct</string>
+    <string name="plus_hud_test_wrong">Wrong</string>
+    <string name="plus_hud_test_nothing">Nothing</string>
+    <string name="plus_hud_test_stop">Stop</string>
+    <string name="plus_hud_test_result">Last result, method %1$d (%5$s). Correct: %2$s. Wrong: %3$s. Nothing: %4$s</string>
 </resources>

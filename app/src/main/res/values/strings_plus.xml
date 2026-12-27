@@ -57,7 +57,13 @@
     <string name="plus_nav_log_desc">Каждый поворот Google Maps: его картинка и та, что ушла на стекло. Хранится только на этой машине, с названиями улиц. Записей: %1$d</string>
     <string name="plus_nav_log_delete">Удалить журнал</string>
     <string name="plus_eta_test_title">Проверка времени прибытия на стекле</string>
-    <string name="plus_eta_test_desc">Шесть тестовых экранов, чуть больше двух минут: место под стрелкой и отдельное поле времени. Машина стоит, маршрут не запущен. Сфотографируйте стекло на каждом: их номера TEST 1…TEST 6</string>
+    <string name="plus_eta_test_desc">Шесть экранов со временем: место под стрелкой, затем отдельное поле. Каждый остаётся до вашего ответа. Машина стоит, маршрут не запущен</string>
     <string name="plus_turn_test_title">Проверка стрелок на стекле</string>
-    <string name="plus_turn_test_desc">24 поворота по 6 секунд, около двух с половиной минут. Название поворота стоит в строке улицы: стрелка должна ему соответствовать. Машина стоит, маршрут не запущен. Удобнее снять стекло на видео</string>
+    <string name="plus_turn_test_desc">24 поворота, каждый остаётся на стекле до вашего ответа. Экран машины показывает, что должно быть видно. Машина стоит, маршрут не запущен</string>
+    <string name="plus_hud_test_question">На стекле видно то же самое?</string>
+    <string name="plus_hud_test_correct">Верно</string>
+    <string name="plus_hud_test_wrong">Неверно</string>
+    <string name="plus_hud_test_nothing">Пусто</string>
+    <string name="plus_hud_test_stop">Остановить</string>
+    <string name="plus_hud_test_result">Последний результат, способ %1$d (%5$s). Верно: %2$s. Неверно: %3$s. Пусто: %4$s</string>
 </resources>
